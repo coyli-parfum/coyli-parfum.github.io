@@ -7304,9 +7304,9 @@
       "format": "spray"
     },
     "imageFrame": [
-      -88.0,
+      -88,
       -34.5,
-      550.0,
+      550,
       375,
       500
     ]
@@ -11784,9 +11784,9 @@
       "format": "spray"
     },
     "imageFrame": [
-      -38.0,
+      -38,
       24.5,
-      450.0,
+      450,
       375,
       500
     ]
@@ -23256,5 +23256,34 @@
       375,
       500
     ]
+  },
+  {
+    "id": 500,
+    "name": "Kilian Sunkissed Goddess",
+    "cat": "Селектив",
+    "volumes": [
+      5,
+      10,
+      15,
+      20,
+      30,
+      50,
+      100
+    ],
+    "price": {
+      "5": 850,
+      "10": 1600,
+      "15": 2300,
+      "20": 3000,
+      "30": 4450,
+      "50": 7250,
+      "100": 14300
+    },
+    "notes": "Верхние ноты: иланг-иланг, тиаре\nСердце: кокос, ваниль\nБаза: гваяковое дерево, лабданум",
+    "kind": "perfume",
+    "image": "assets/perfumes/kilian-sunkissed-goddess-oil-20261123.jpeg",
+    "notesSource": "https://www.bykilian.com/product/19797/135086/perfume/sunkissed-goddess/the-narcotics",
+    "imageSource": "Фото пользователя IMG_5799.jpeg, 23.11.2026",
+    "sortBrand": "kilian"
   }
 ]
