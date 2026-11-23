@@ -23281,9 +23281,16 @@
     },
     "notes": "Верхние ноты: иланг-иланг, тиаре\nСердце: кокос, ваниль\nБаза: гваяковое дерево, лабданум",
     "kind": "perfume",
-    "image": "assets/perfumes/kilian-sunkissed-goddess-oil-20261123.jpeg",
+    "image": "assets/perfumes/kilian-sunkissed-goddess-bottle-20261124.png",
     "notesSource": "https://www.bykilian.com/product/19797/135086/perfume/sunkissed-goddess/the-narcotics",
-    "imageSource": "Фото пользователя IMG_5799.jpeg, 23.11.2026",
-    "sortBrand": "kilian"
+    "imageSource": "https://shop.saccani.com/en/prd-6663-sunkissed_goddess",
+    "sortBrand": "kilian",
+    "imageFrame": [
+      -135.75,
+      -47.75,
+      477.5,
+      206,
+      382
+    ]
   }
 ]
