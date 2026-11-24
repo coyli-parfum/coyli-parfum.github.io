@@ -23292,5 +23292,43 @@
       206,
       382
     ]
+  },
+  {
+    "id": 501,
+    "name": "Memo Paris African Leather",
+    "cat": "Селектив",
+    "volumes": [
+      5,
+      10,
+      15,
+      20,
+      30,
+      50,
+      100
+    ],
+    "price": {
+      "5": 850,
+      "10": 1600,
+      "15": 2300,
+      "20": 3000,
+      "30": 4450,
+      "50": 7250,
+      "100": 14300
+    },
+    "notes": "Верхние ноты: кардамон, герань, розовый перец\nСердце: пачули, корица, роза\nБаза: кожа, уд, амбра",
+    "kind": "perfume",
+    "image": "assets/perfumes/memo-african-leather-20261124.jpg",
+    "notesSource": "https://www.fragrantica.com/perfume/Memo-Paris/African-Leather-31383.html",
+    "imageSource": "https://fimgs.net/mdimg/perfume-thumbs/375x500.31383.jpg",
+    "referenceVersion": "African Leather Memo Paris (2015)",
+    "sortBrand": "memo",
+    "gender": "Унисекс",
+    "imageFrame": [
+      -106.25,
+      -43.75,
+      587.5,
+      375,
+      500
+    ]
   }
 ]
