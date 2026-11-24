@@ -5580,7 +5580,7 @@
   },
   {
     "id": 144,
-    "name": "Tom Ford Vanille Fatale (2017)",
+    "name": "Tom Ford Vanille Fatale (2024)",
     "cat": "Селектив",
     "volumes": [
       5,
@@ -5600,12 +5600,12 @@
       "50": 7250,
       "100": 14300
     },
-    "notes": "Ноты: ром, шафран, кориандр, мирра, апельсин, лайм, ячмень, кофе, франжипани, нарцисс, артемизия, роза, мадагаскарская ваниль, замша, табак, махагони, пачули, дубовый мох, фиалка",
+    "notes": "Ноты: шафран, кориандр, кофе, франжипани, ячмень, нарцисс, мадагаскарская ваниль, табак, замша, махагони",
     "kind": "perfume",
-    "image": "assets/discounts/48029.jpg",
-    "notesSource": "Ценник COYLI PARFUM, предоставленный пользователем 15.10.2026",
-    "imageSource": "https://fimgs.net/mdimg/perfume-thumbs/375x500.48029.jpg",
-    "referenceVersion": "Vanille Fatale (2017): флакон и пирамида подтверждены скриншотом пользователя",
+    "image": "assets/perfumes/vanille-fatale-2024-20261124.jpg",
+    "notesSource": "https://www.fragrantica.com/perfume/Tom-Ford/Vanille-Fatale-2024-88659.html",
+    "imageSource": "https://fimgs.net/mdimg/perfume-thumbs/375x500.88659.jpg",
+    "referenceVersion": "Vanille Fatale (2024): версия уточнена пользователем 24.11.2026",
     "sortBrand": "tom ford",
     "discountPercent": 50,
     "saleSprayPrice": {
@@ -5618,11 +5618,11 @@
       "100": 7150
     },
     "discountSource": "Цены на спрей уже со скидкой 50%: скриншоты COYLI PARFUM IMG_2649–IMG_2655 от 15.10.2026. На чистое масло −50% от обычного тарифа категории, подтверждено пользователем.",
-    "referenceSource": "https://www.fragrantica.com/p/48029",
+    "referenceSource": "https://www.fragrantica.com/perfume/Tom-Ford/Vanille-Fatale-2024-88659.html",
     "imageFrame": [
-      -99.48,
-      -36.48,
-      571.95,
+      -106.25,
+      -43.75,
+      587.5,
       375,
       500
     ],
