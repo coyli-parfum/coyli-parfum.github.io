@@ -636,22 +636,22 @@ body :is(.sale-badge,.combo-discount),
 
 /* Keep framed photos square: source coordinates must not stretch with the card. */
 body :is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .item .visual{
- display:grid;grid-template-rows:24px minmax(0,1fr);gap:2px;aspect-ratio:1;padding:0;
+ display:block;position:relative;aspect-ratio:1;width:100%;height:auto;min-height:0;padding:0;background:#fff;
 }
 body :is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .product-label-row{
- position:static;inset:auto;height:24px;min-height:24px;margin:0;
+ position:absolute;inset:0 0 auto;height:24px;min-height:24px;margin:0;
 }
 body :is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .item .visual .product-image-area{
- margin:0;height:100%;width:100%;min-height:0;container-type:size;
+ position:absolute;inset:26px 0 0;margin:0;height:auto;width:auto;min-height:0;container-type:normal;display:flex;align-items:center;justify-content:center;background:#fff;
 }
 body :is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .product-image-area .photo-frame{
- width:min(100cqw,100cqh);height:min(100cqw,100cqh);max-width:none;aspect-ratio:1;flex:none;
+ width:auto;height:100%;max-width:100%;aspect-ratio:1;flex:none;
 }
 body .photo-frame .product-photo{position:absolute;max-width:none;max-height:none;margin:0;right:auto;bottom:auto}
-body .app-product-photo{height:auto;min-height:0;padding:0;background:#f3f3f4;margin-bottom:14px}
+body .app-product-photo{height:auto;min-height:0;padding:0;background:#fff;margin-bottom:14px}
 body .app-product-photo .photo-frame{width:min(100%,210px);height:auto;aspect-ratio:1;flex:none}
 body .app-product-photo>.product-photo{width:210px;height:210px;object-fit:contain}
-body .app-cart-thumb{height:auto;aspect-ratio:1;align-self:start;background:#f3f3f4}
+body .app-cart-thumb{height:auto;aspect-ratio:1;align-self:start;background:#fff}
 body .app-cart-thumb .photo-frame{width:100%;height:auto;aspect-ratio:1;flex:none}
 @media(max-width:750px){
  body .app-cart-row{grid-template-columns:64px minmax(0,1fr);column-gap:10px;padding:14px 0}
