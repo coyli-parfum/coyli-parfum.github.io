@@ -46,13 +46,17 @@ function validateDelivery(s){
  if(String(s.deliveryNote||'').length>200)errors.deliveryNote='Сократите комментарий до 200 символов.';
  return errors;
 }
+function selectedDesign(s){
+ if(s.design==='custom'&&s.format==='electronic'&&typeof s.customImage==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s.customImage)&&/^C-[A-F0-9]{8}$/.test(s.artRef||''))return {id:'custom',label:'Своё изображение'};
+ return designs.find(d=>d.id===s.design);
+}
 function summary(s){
- const d=designs.find(d=>d.id===s.design);
+ const d=selectedDesign(s);
  if(!validAmount(s.amount)||!d||!['electronic','physical'].includes(s.format)||(s.format==='physical'&&![1500,3000,5000].includes(s.amount)))throw new Error('Invalid gift selection');
  if(s.format==='physical')return 'Здравствуйте! Хочу оформить подарочную карту COYLI PARFUM.\n\nФормат: пластиковая на фирменной подложке\nСумма: '+money(s.amount)+'\n\nПодскажите, пожалуйста, как оплатить и получить карту.';
  if(Object.keys(validateDelivery(s)).length)throw new Error('Incomplete gift delivery');
- return 'ПОДАРОЧНАЯ КАРТА COYLI PARFUM\n\nФормат: электронная\nНоминал: '+money(s.amount)+'\nДизайн: '+d.label+'\nПолучатель: '+s.recipient.trim()+'\nОт кого подарок: '+(String(s.sender||'').trim()||'не указано')+'\n\nПоздравление: '+(String(s.wish||'').trim()||'без поздравления')+'\n\nОтправить карту: '+(s.deliveryTo==='self'?'покупателю — подарю самостоятельно':'получателю напрямую')+'\nМессенджер: '+messengerLabels[s.messenger]+'\nКонтакт для отправки: '+normaliseContact(s.contact,s.messenger)+(String(s.deliveryNote||'').trim()?'\nКомментарий к отправке: '+s.deliveryNote.trim():'')+'\nОформление: сертификат картинкой, поздравление и имя дарителя — в подписи к сообщению\nОтправка: после подтверждения оплаты, в согласованное с менеджером время\n\nЗаказ заполнен. Подтвердите, пожалуйста, срок готовности и отправки до оплаты и пришлите данные для оплаты.';
+ return 'ПОДАРОЧНАЯ КАРТА COYLI PARFUM\n\nФормат: электронная\nНоминал: '+money(s.amount)+'\nДизайн: '+d.label+(d.id==='custom'?'\nМакет: '+s.artRef+'\nПриложение: макет заказа со своим изображением (отправлю отдельным файлом)':'')+'\nПолучатель: '+s.recipient.trim()+'\nОт кого подарок: '+(String(s.sender||'').trim()||'не указано')+'\n\nПоздравление: '+(String(s.wish||'').trim()||'без поздравления')+'\n\nОтправить карту: '+(s.deliveryTo==='self'?'покупателю — подарю самостоятельно':'получателю напрямую')+'\nМессенджер: '+messengerLabels[s.messenger]+'\nКонтакт для отправки: '+normaliseContact(s.contact,s.messenger)+(String(s.deliveryNote||'').trim()?'\nКомментарий к отправке: '+s.deliveryNote.trim():'')+'\nОформление: сертификат картинкой, поздравление и имя дарителя — в подписи к сообщению\nОтправка: после подтверждения оплаты, в согласованное с менеджером время\n\nЗаказ заполнен. Подтвердите, пожалуйста, срок готовности и отправки до оплаты и пришлите данные для оплаты.';
 }
-const api={designs,money,validAmount,parseAmount,wheelAmounts,normaliseContact,validateDelivery,messengerLabels,summary,MIN_AMOUNT,MAX_AMOUNT};
+const api={designs,selectedDesign,money,validAmount,parseAmount,wheelAmounts,normaliseContact,validateDelivery,messengerLabels,summary,MIN_AMOUNT,MAX_AMOUNT};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CoyliGiftCards=api;
 })(typeof window!=='undefined'?window:globalThis);
