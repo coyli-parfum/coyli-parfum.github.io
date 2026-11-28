@@ -41,7 +41,7 @@ function validateDelivery(s){
  if(!['self','recipient'].includes(s.deliveryTo))errors.deliveryTo='Выберите, кому отправить карту.';
  if(!Object.hasOwn(messengerLabels,s.messenger))errors.messenger='Выберите мессенджер.';
  if(!normaliseContact(s.contact,s.messenger))errors.contact=s.messenger==='telegram'?'Укажите номер с кодом страны или Telegram @username (от 5 символов).':'Укажите номер телефона с кодом страны, например +7 999 123-45-67.';
- if(String(s.sender||'').length>40)errors.sender='Подпись должна быть не длиннее 40 символов.';
+ if(String(s.sender||'').length>40)errors.sender='Поле «От кого подарок» — до 40 символов.';
  if(String(s.wish||'').length>300)errors.wish='Сократите поздравление до 300 символов.';
  if(String(s.deliveryNote||'').length>200)errors.deliveryNote='Сократите комментарий до 200 символов.';
  return errors;
@@ -51,7 +51,7 @@ function summary(s){
  if(!validAmount(s.amount)||!d||!['electronic','physical'].includes(s.format)||(s.format==='physical'&&![1500,3000,5000].includes(s.amount)))throw new Error('Invalid gift selection');
  if(s.format==='physical')return 'Здравствуйте! Хочу оформить подарочную карту COYLI PARFUM.\n\nФормат: пластиковая на фирменной подложке\nСумма: '+money(s.amount)+'\n\nПодскажите, пожалуйста, как оплатить и получить карту.';
  if(Object.keys(validateDelivery(s)).length)throw new Error('Incomplete gift delivery');
- return 'ПОДАРОЧНАЯ КАРТА COYLI PARFUM\n\nФормат: электронная\nНоминал: '+money(s.amount)+'\nДизайн: '+d.label+'\nПолучатель: '+s.recipient.trim()+'\nПодпись на подарке: '+(String(s.sender||'').trim()||'без подписи')+'\n\nПоздравление: '+(String(s.wish||'').trim()||'без поздравления')+'\n\nОтправить карту: '+(s.deliveryTo==='self'?'покупателю — подарю самостоятельно':'получателю напрямую')+'\nМессенджер: '+messengerLabels[s.messenger]+'\nКонтакт для отправки: '+normaliseContact(s.contact,s.messenger)+(String(s.deliveryNote||'').trim()?'\nКомментарий к отправке: '+s.deliveryNote.trim():'')+'\nОтправка: после подтверждения оплаты\n\nЗаказ заполнен. Пришлите, пожалуйста, данные для оплаты.';
+ return 'ПОДАРОЧНАЯ КАРТА COYLI PARFUM\n\nФормат: электронная\nНоминал: '+money(s.amount)+'\nДизайн: '+d.label+'\nПолучатель: '+s.recipient.trim()+'\nОт кого подарок: '+(String(s.sender||'').trim()||'не указано')+'\n\nПоздравление: '+(String(s.wish||'').trim()||'без поздравления')+'\n\nОтправить карту: '+(s.deliveryTo==='self'?'покупателю — подарю самостоятельно':'получателю напрямую')+'\nМессенджер: '+messengerLabels[s.messenger]+'\nКонтакт для отправки: '+normaliseContact(s.contact,s.messenger)+(String(s.deliveryNote||'').trim()?'\nКомментарий к отправке: '+s.deliveryNote.trim():'')+'\nОформление: сертификат картинкой, поздравление и имя дарителя — в подписи к сообщению\nОтправка: после подтверждения оплаты, в согласованное с менеджером время\n\nЗаказ заполнен. Подтвердите, пожалуйста, срок готовности и отправки до оплаты и пришлите данные для оплаты.';
 }
 const api={designs,money,validAmount,parseAmount,wheelAmounts,normaliseContact,validateDelivery,messengerLabels,summary,MIN_AMOUNT,MAX_AMOUNT};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CoyliGiftCards=api;
