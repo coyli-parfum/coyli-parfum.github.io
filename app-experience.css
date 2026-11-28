@@ -671,3 +671,40 @@ body .app-cart-thumb .photo-frame{width:100%;height:auto;aspect-ratio:1;flex:non
  body .app-product-photo>.product-photo{width:150px;height:150px}
  body .app-sheet-body .muted{font-size:11px;line-height:1.45}
 }
+
+/* Product selection: a small image beside the name, compact controls below. */
+body #panel.app-panel.app-product-panel{width:min(480px,100%);max-height:calc(100dvh - 32px);border-radius:20px}
+body .app-product-panel .app-sheet-head{min-height:44px;padding:6px 14px}
+body .app-product-panel .app-sheet-head h2{font-size:14px}
+body .app-product-panel .app-icon-button{width:36px;height:36px;border-radius:10px}
+body .app-product-panel .app-icon-button .app-icon{width:20px;height:20px}
+body .app-product-panel .app-sheet-body{padding:12px 14px 8px}
+body .app-product-panel .app-product-summary{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:12px}
+body .app-product-panel .app-product-summary-copy{min-width:0}
+body .app-product-panel .app-product-photo{width:88px;height:88px;min-height:0;margin:0;border-radius:0;background:#fff}
+body .app-product-panel .app-product-photo .photo-frame{width:88px;height:88px;max-width:none;flex:none}
+body .app-product-panel .app-product-photo>.product-photo{width:88px;height:88px;object-fit:contain}
+body .app-product-panel .app-eyebrow{font-size:11px;line-height:1.35;letter-spacing:0;margin:0 0 5px;color:#73777d}
+body .app-product-panel .app-product-title{font-size:18px!important;line-height:1.25!important;margin:0!important;overflow-wrap:anywhere}
+body .app-product-panel .app-product-gender{font-size:11px;line-height:1.35;margin:6px 0 0}
+body .app-product-panel .app-product-kind-note{font-size:11px;line-height:1.4;padding:0;background:transparent;margin:10px 0 12px}
+body .app-product-panel .fragrance-story{font-size:12px;line-height:1.45;margin:10px 0}
+body .app-product-panel .app-sheet-body h4{font-size:13px;line-height:1.3;margin:12px 0 6px}
+body .app-product-panel :is(.app-format-grid,.app-volume-grid){gap:6px}
+body .app-product-panel :is(.app-format-grid,.app-volume-grid) button{min-height:38px;padding:7px 6px;font-size:13px;line-height:1.3;border-radius:10px}
+body .app-product-panel .app-format-grid button{min-height:40px;font-size:14px}
+body .app-product-panel :is(.app-format-grid,.app-volume-grid) [aria-pressed=true]{background:#f0f1f2;color:#25282d;border-color:#bfc4ca;box-shadow:inset 0 0 0 1px #bfc4ca}
+body .app-product-panel .app-sheet-body .muted{font-size:11px;line-height:1.4;margin:8px 0}
+body .app-product-panel .app-product-description{padding-top:10px;margin-top:10px}
+body .app-product-panel .app-product-description summary{font-size:13px;line-height:1.4}
+body .app-product-panel .app-share{font-size:11px;line-height:1.4;padding:8px 0;margin:0}
+body .app-product-panel .app-sticky-action{padding:10px 14px max(10px,env(safe-area-inset-bottom))}
+body .app-product-panel .app-buy-row{gap:12px}
+body .app-product-panel .app-buy-row .price{font-size:20px}
+body .app-product-panel .app-buy-row .primary{min-width:148px;min-height:42px;padding:10px 14px;font-size:14px}
+body .app-product-panel .app-request-product{min-height:30px;margin-top:6px;padding:5px 0;font-size:12px;line-height:1.4}
+@media(max-width:370px){
+ body .app-product-panel .app-product-summary{grid-template-columns:76px minmax(0,1fr);gap:10px}
+ body .app-product-panel .app-product-photo,body .app-product-panel .app-product-photo .photo-frame,body .app-product-panel .app-product-photo>.product-photo{width:76px;height:76px}
+ body .app-product-panel .app-product-title{font-size:17px!important}
+}
