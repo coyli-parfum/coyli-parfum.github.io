@@ -9,8 +9,8 @@ test('Every merchandise category belongs to exactly one primary section',()=>{
     assert.equal(J.sections.filter(section=>J.matches({cat},section)).length,1,cat);
   }
   assert.equal(J.matches({cat:'Оригинал'},'Масляная парфюмерия'),false);
-  assert.match(J.type('Люкс'),/аналог/);
-  assert.match(J.type('Селектив'),/Масляная/);
+  assert.match(J.type('Люкс'),/масляный концентрат/i);
+  assert.match(J.type('Селектив'),/масляный концентрат/i);
   assert.match(J.type('Оригинал'),/Оригинальная/);
 });
 test('Availability requires a real branch; originals use Newton',()=>{

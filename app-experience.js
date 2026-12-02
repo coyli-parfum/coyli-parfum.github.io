@@ -6,7 +6,13 @@
     home:'M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
     catalog:'M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z',
     bag:'M5 7h14l1 14H4ZM8 8V6a4 4 0 0 1 8 0v2',
-    more:'M4 5h16M4 12h16M4 19h16',
+    more:'M5 12h1m5 0h1m5 0h1',
+    bottle:'M9 3h6v4H9zM8 7h8l2 3v10H6V10z', spark:'M12 2c0 6 4 10 10 10-6 0-10 4-10 10 0-6-4-10-10-10 6 0 10-4 10-10Z',
+    gift:'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C5 7 6 1 9 3C10 3 12 7 12 7ZM12 7C19 7 18 1 15 3C14 3 12 7 12 7Z',
+    car:'M5 17v3m14-3v3M3 12l2-6h14l2 6v5H3zM3 12h18m-14 3h2m6 0h2',
+    user:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0',
+    pin:'M19 9a7 7 0 1 0-14 0c0 5 7 12 7 12s7-7 7-12ZM14 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
+    chat:'M3 4h18v13H9l-5 4v-4H3zM7 9h10M7 13h7',
     close:'m6 6 12 12M6 18 18 6', back:'m14 5-7 7 7 7',
     next:'m9 5 7 7-7 7', down:'m6 9 6 6 6-6',
     search:'M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',
@@ -27,6 +33,14 @@
   nav.className = 'app-nav'; nav.setAttribute('aria-label','Основная навигация');
   nav.innerHTML = [['home','Главная'],['catalog','Каталог'],['bag','Корзина'],['more','Ещё']].map(([id,title]) => `<button type="button" data-app-nav="${id}">${icon(id)}<span>${title}</span>${id==='bag'?'<span class="app-nav-badge" id="app-cart-count" hidden></span>':''}</button>`).join('');
   document.body.appendChild(nav);
+  const tabViews=new Set(['categories','cart','more']);
+  const storefront=document.querySelector('main.wrap');
+  const appView=document.createElement('main');appView.className='app-tab-view';appView.hidden=true;
+  storefront.after(appView);
+  function closeTabView(){
+    appView.hidden=true;document.body.removeAttribute('data-app-view');
+    if($('panel').parentElement===appView)$('overlay').appendChild($('panel'));
+  }
   const toast = document.createElement('div'); toast.className='app-toast'; toast.setAttribute('role','status'); toast.setAttribute('aria-live','polite'); document.body.appendChild(toast);
   const tools = document.createElement('div'); tools.className='app-catalog-tools'; tools.id='app-catalog-tools';
   tools.innerHTML=`<button class="app-category-trigger" type="button" id="app-categories">${icon('catalog')}<span>Все разделы</span></button><button type="button" class="app-reset-search" id="app-reset-search" hidden>Сбросить поиск</button>`;
@@ -93,54 +107,76 @@
 
   render=function(){originalRender();syncPage();};
   saveCart=function(){originalSaveCart();syncNavigation();};
-  selectCategory=function(value,push=true){screen='';unlock();originalSelectCategory(value,push);syncPage();};
+  selectCategory=function(value,push=true){screen='';closeTabView();unlock();originalSelectCategory(value,push);syncPage();};
 
   function goHome(push=true){
-    if(push)history.pushState(null,'','#start');screen='';$('overlay').classList.remove('open');unlock();
+    if(push&&location.hash!=='#start')history.pushState(null,'','#start');screen='';closeTabView();$('overlay').classList.remove('open');unlock();
     cat='Все товары';query='';collectionType='Все';$('search').value='';render();window.scrollTo({top:0,behavior:'smooth'});
   }
   function lock(){
     if(document.body.classList.contains('app-modal-open'))return;
     restoreFocus=document.activeElement;document.body.classList.add('app-modal-open');
-    document.querySelector('main').inert=true;document.querySelector('header').inert=true;nav.inert=true;
+    storefront.inert=true;document.querySelector('header').inert=true;nav.inert=true;
   }
   function unlock(){
-    document.body.classList.remove('app-modal-open');document.querySelector('main').inert=false;document.querySelector('header').inert=false;nav.inert=false;
+    document.body.classList.remove('app-modal-open');storefront.inert=false;document.querySelector('header').inert=false;nav.inert=false;
   }
   function routeSheet(name){
-    if(!screen)modalReturnHash=/^#(?:product-\d+|cart|checkout|review|categories|more|request|request-review)$/.test(location.hash)?'#'+categoryRoutes[cat]:location.hash;
-    if(location.hash!=='#'+name){const state={appOverlay:true,returnHash:modalReturnHash};if(screen)history.replaceState(state,'','#'+name);else history.pushState(state,'','#'+name);}
+    const fromTab=tabViews.has(screen);
+    if(!screen||fromTab)modalReturnHash=/^#(?:product-\d+|checkout|review|request|request-review)$/.test(location.hash)?'#'+categoryRoutes[cat]:location.hash;
+    if(location.hash!=='#'+name){
+      const inTab=tabViews.has(name);
+      const state=inTab?null:{appOverlay:true,returnHash:modalReturnHash,fromTab:fromTab||history.state?.fromTab===true};
+      if(screen&&!fromTab)history.replaceState(state,'','#'+name);else history.pushState(state,'','#'+name);
+    }
     screen=name;syncNavigation();
   }
   function head(title,back){return `<div class="app-sheet-head">${back?`<button type="button" class="app-icon-button" data-sheet-back aria-label="Назад">${icon('back')}</button>`:''}<h2 id="app-sheet-title">${esc(title)}</h2><button type="button" class="app-icon-button" data-sheet-close aria-label="Закрыть">${icon('close')}</button></div>`;}
   function sheet(title,body,footer='',back=null,keep=false){
-    const panel=$('panel'),scroll=panel.scrollTop;
+    const panel=$('panel'),scroll=panel.scrollTop,isTab=tabViews.has(screen),wasTab=appView.dataset.view===screen&&!appView.hidden;
     toast.classList.remove('visible');
-    lock();panel.className='panel app-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','app-sheet-title');panel.tabIndex=-1;
-    panel.innerHTML=head(title,back)+`<div class="app-sheet-body">${body}</div>`+(footer?`<div class="app-sticky-action">${footer}</div>`:'');
-    panel.querySelector('[data-sheet-close]').onclick=hide;
-    if(back)panel.querySelector('[data-sheet-back]').onclick=back;
-    $('overlay').classList.add('open');panel.scrollTop=keep?scroll:0;
-    if(!keep)panel.focus({preventScroll:true});syncNavigation();
+    if(isTab){
+      unlock();$('overlay').classList.remove('open');appView.appendChild(panel);
+      appView.dataset.view=screen;appView.hidden=false;document.body.dataset.appView=screen;
+      panel.className='app-tab-panel';panel.removeAttribute('role');panel.removeAttribute('aria-modal');panel.removeAttribute('aria-labelledby');panel.tabIndex=-1;
+      panel.innerHTML=`<div class="app-tab-head"><h1 id="app-sheet-title">${esc(title)}</h1>${screen==='cart'&&cart.length?`<span class="app-tab-count" aria-label="Позиций в корзине">${cart.length}</span>`:''}</div><div class="app-tab-body">${body}</div>${footer?`<div class="app-tab-footer">${footer}</div>`:''}`;
+      if(!keep||!wasTab){window.scrollTo(0,0);panel.focus({preventScroll:true});}
+    }else{
+      closeTabView();lock();panel.className='panel app-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','app-sheet-title');panel.tabIndex=-1;
+      panel.innerHTML=head(title,back)+`<div class="app-sheet-body">${body}</div>`+(footer?`<div class="app-sticky-action">${footer}</div>`:'');
+      panel.querySelector('[data-sheet-close]').onclick=hide;
+      if(back)panel.querySelector('[data-sheet-back]').onclick=back;
+      $('overlay').classList.add('open');panel.scrollTop=keep?scroll:0;
+      if(!keep)panel.focus({preventScroll:true});
+    }
+    syncNavigation();
   }
   hide=function(){
     const target=history.state?.returnHash??modalReturnHash;
-    $('overlay').classList.remove('open');screen='';unlock();
+    if(history.state?.fromTab===true&&tabViews.has((target||'').slice(1))){history.back();return;}
+    $('overlay').classList.remove('open');screen='';closeTabView();unlock();
     if(/^#(?:product-\d+|cart|checkout|review|categories|more|request|request-review)$/.test(location.hash))history.replaceState(null,'',location.pathname+location.search+(target||''));
     syncPage();if(restoreFocus?.isConnected&&!restoreFocus.closest('#panel'))restoreFocus.focus({preventScroll:true});
   };
   function showCategories(){
     routeSheet('categories');
-    const groups=[['Разделы',storefrontSections],['Подборки',catalogCollections]];
-    sheet('Каталог',groups.map(([title,items])=>`<p class="app-category-label">${title}</p><div class="app-category-list">${items.map(c=>`<button type="button" data-app-category="${esc(c)}" aria-current="${sectionOf(cat)===c}"><span>${esc(label(c))}${J.descriptions[c]?'<small>'+esc(J.descriptions[c])+'</small>':''}</span>${icon(sectionOf(cat)===c?'check':'next')}</button>`).join('')}</div>`).join(''));
-    $('panel').querySelectorAll('[data-app-category]').forEach(b=>b.onclick=()=>{hide();selectCategory(b.dataset.appCategory);});
+    const card=(id,name,symbol,detail='')=>`<button type="button" class="app-category-card" data-app-category="${esc(id)}">${icon(symbol)}<span><strong>${esc(name)}</strong>${detail?`<small>${esc(detail)}</small>`:''}</span>${id==='Оригинал'?icon('next'):''}</button>`;
+    sheet('Каталог',`<form class="app-directory-search" role="search"><label for="app-directory-query" class="app-sr">Аромат, бренд или нота</label>${icon('search')}<input type="search" id="app-directory-query" enterkeyhint="search" placeholder="Аромат, бренд или нота" required><button type="submit">Найти</button></form>
+      <div class="app-directory-primary">${card('Оригинал','Оригиналы','bottle','Распив в «Ньютоне»')}</div>
+      <section aria-labelledby="app-oil-title"><h2 class="app-tab-subtitle" id="app-oil-title">Масляные концентраты</h2><div class="app-directory-grid">${card('Селектив','Селектив','bottle')}${card('Люкс','Люкс','bottle')}</div></section>
+      <section aria-labelledby="app-other-title"><h2 class="app-tab-subtitle" id="app-other-title">Другие разделы</h2><div class="app-directory-grid">${card('Для тела','Для тела','spark')}${card('Для дома','Для дома','home')}${card('Подарочные карты','Сертификаты','gift')}${card('Автопарфюм','Для авто','car')}</div></section>
+      <section aria-labelledby="app-collection-title"><h2 class="app-tab-subtitle" id="app-collection-title">Подборки</h2><div class="app-directory-pills">${catalogCollections.map(c=>`<button type="button" data-app-category="${esc(c)}">${esc(c)}</button>`).join('')}</div></section>`);
+    $('panel').querySelectorAll('[data-app-category]').forEach(b=>b.onclick=()=>selectCategory(b.dataset.appCategory));
+    $('panel').querySelector('form').onsubmit=e=>{e.preventDefault();const q=$('app-directory-query').value.trim();if(!q)return;selectCategory('Все товары');$('search').value=q;$('search').dispatchEvent(new Event('input',{bubbles:true}));};
   }
   function showMore(){
     routeSheet('more');
-    const info=[['about','о бренде','Знакомство с COYLI PARFUM'],['stores','наши филиалы','Три магазина в Красноярске'],['delivery','доставка','По Красноярску и России'],['loyalty','бонусная программа','Ваша карта COYLI'],['contact','связаться с нами','Поможем с выбором и заказом']];
+    const info=[['loyalty','Бонусная программа','Карта COYLI и бонусы','spark'],['stores','Наши бутики','Три адреса в Красноярске','pin'],['delivery','Доставка','По городу и России','bag'],['contact','Связаться с нами','Поможем с выбором','chat'],['about','О бренде','Знакомство с COYLI','home']];
     const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-    sheet('Ещё',`<p class="app-eyebrow">COYLI PARFUM</p><h3>Всегда рядом</h3><div class="app-category-list app-more-list">${info.map(([id,title,sub])=>`<button type="button" data-app-info="${id}"><span>${title}<small>${sub}</small></span>${icon('next')}</button>`).join('')}</div>${installed?'':`<div class="app-install-guide"><strong>COYLI на экране телефона</strong><p>${/iPad|iPhone|iPod/.test(navigator.userAgent)?'Откройте сайт в Safari → «Поделиться» → «На экран Домой». Если есть переключатель «Открывать как веб-приложение», включите его.':'Откройте меню браузера и выберите «Установить приложение» или «Добавить на главный экран».'}</p>${installPrompt?'<button type="button" id="app-install" class="app-secondary-action">Установить COYLI</button>':''}</div>`}`);
-    $('panel').querySelectorAll('[data-app-info]').forEach(b=>b.onclick=()=>{if(b.dataset.appInfo==='contact'){beginRequest(null,'advice');return;}hide();document.querySelector(`[data-info="${b.dataset.appInfo}"]`).click();});
+    sheet('Ещё',`<a class="app-purchases-card" href="https://app.coyli.ru/purchases.html">${icon('user')}<span><strong>Мои покупки</strong><small>По личной ссылке от продавца</small></span>${icon('next')}</a>
+      <h2 class="app-tab-subtitle">Покупателям</h2><div class="app-more-rows">${info.map(([id,title,sub,symbol])=>`<button type="button" data-app-info="${id}">${icon(symbol)}<span><strong>${title}</strong><small>${sub}</small></span>${icon('next')}</button>`).join('')}</div>
+      ${installed?'':`<details class="app-more-install"><summary>Добавить COYLI на экран телефона</summary><p>${/iPad|iPhone|iPod/.test(navigator.userAgent)?'Откройте сайт в Safari → «Поделиться» → «На экран Домой».':'Выберите «Установить приложение» или «Добавить на главный экран» в меню браузера.'}</p>${installPrompt?'<button type="button" id="app-install" class="app-secondary-action">Установить COYLI</button>':''}</details>`}`);
+    $('panel').querySelectorAll('[data-app-info]').forEach(b=>b.onclick=()=>{if(b.dataset.appInfo==='contact'){beginRequest(null,'advice');return;}document.querySelector(`[data-info="${b.dataset.appInfo}"]`).click();});
     if($('app-install'))$('app-install').onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;showMore();}};
   }
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;});
@@ -244,9 +280,9 @@
   }
   showCart=function(keep=false){
     repriceCart();routeSheet('cart');const rows=groups(),total=amountTotal();
-    if(!rows.length){sheet('Корзина',`<div class="app-empty">${icon('bag')}<h3>Здесь будет ваш выбор</h3><p>Добавьте любимый аромат<br>или найдите что-то новое.</p><button type="button" class="primary" id="app-empty-catalog">Перейти в каталог</button></div>`);$('app-empty-catalog').onclick=()=>{hide();showCategories();};return;}
-    const body=saleNote()+rows.map((g,i)=>{const x=g.item,item=productFor(x),bundle=!!x.bundleInstance;return `<div class="app-cart-row"><div class="app-cart-thumb">${item?productPhoto(item,x.vol):icon('bag')}</div><div class="app-cart-content"><h3>${esc(groupTitle(g))}</h3><button class="app-remove" type="button" data-remove-group="${i}" aria-label="Удалить ${esc(groupTitle(g))}">${icon('trash')}</button><p class="app-cart-detail">${esc(groupDetails(g))}</p>${bundle&&x.packaging?'<p class="app-cart-detail">Фирменный пакет в комплекте</p>':''}<div class="app-cart-row-bottom">${bundle?'':`<div class="app-quantity"><button type="button" data-minus="${i}" aria-label="Уменьшить количество ${esc(x.name)}">−</button><output aria-label="Количество ${esc(x.name)}">${g.indices.length}</output><button type="button" data-plus="${i}" aria-label="Увеличить количество ${esc(x.name)}">+</button></div>`}<strong>${money(g.total)}</strong></div></div></div>`;}).join('')+`<div class="app-delivery-progress">${total>=5000?'Доставка бесплатно':`До бесплатной доставки — ${money(5000-total)}`}<div class="app-progress-track"><span style="width:${Math.min(total/5000*100,100)}%"></span></div></div><p class="app-checkout-note">Наличие товаров и условия получения подтвердит менеджер. Оплата — после согласования заказа.</p>`;
-    sheet('Корзина · '+cart.length,body,`<div class="app-cart-total"><span>Товары</span><strong>${money(total)}</strong></div><button type="button" class="primary" id="app-checkout">К оформлению</button>`,null,keep);
+    if(!rows.length){sheet('Корзина',`<div class="app-empty app-tab-empty">${icon('bag')}<h2>Корзина пока пустая</h2><p>Добавьте то, что хочется попробовать.</p></div><button type="button" class="primary app-tab-continue" id="app-empty-catalog">В каталог</button>`);$('app-empty-catalog').onclick=showCategories;return;}
+    const body=saleNote()+rows.map((g,i)=>{const x=g.item,item=productFor(x),bundle=!!x.bundleInstance;return `<div class="app-cart-row"><div class="app-cart-thumb">${item?productPhoto(item,x.vol):icon('bag')}</div><div class="app-cart-content"><h3>${esc(groupTitle(g))}</h3><button class="app-remove" type="button" data-remove-group="${i}" aria-label="Удалить ${esc(groupTitle(g))}">${icon('trash')}</button><p class="app-cart-detail">${esc(groupDetails(g))}</p>${bundle&&x.packaging?'<p class="app-cart-detail">Фирменный пакет в комплекте</p>':''}<div class="app-cart-row-bottom">${bundle?'':`<div class="app-quantity"><button type="button" data-minus="${i}" aria-label="Уменьшить количество ${esc(x.name)}">−</button><output aria-label="Количество ${esc(x.name)}">${g.indices.length}</output><button type="button" data-plus="${i}" aria-label="Увеличить количество ${esc(x.name)}">+</button></div>`}<strong>${money(g.total)}</strong></div></div></div>`;}).join('')+`${cart.some(x=>x.cat==='Оригинал')?`<div class="app-cart-pickup">${icon('pin')}<span><strong>Самовывоз: ТК «Ньютон»</strong><small>Оригиналы только в этом бутике</small></span></div>`:''}<div class="app-delivery-progress">${total>=5000?'Доставка бесплатно':`До бесплатной доставки — ${money(5000-total)}`}<div class="app-progress-track"><span style="width:${Math.min(total/5000*100,100)}%"></span></div></div><p class="app-checkout-note">Наличие товаров и условия получения подтвердит менеджер. Оплата — после согласования заказа.</p>`;
+    sheet('Корзина',body,`<div class="app-cart-total"><span>Товары</span><strong>${money(total)}</strong></div><button type="button" class="primary" id="app-checkout">К оформлению</button>`,null,keep);
     $('app-checkout').onclick=showCheckout;
     $('panel').querySelectorAll('[data-remove-group]').forEach(b=>b.onclick=()=>removeGroup(rows[Number(b.dataset.removeGroup)]));
     $('panel').querySelectorAll('[data-minus]').forEach(b=>b.onclick=()=>{const index=b.dataset.minus,g=rows[Number(index)];if(g.indices.length===1){removeGroup(g);return;}cart.splice(g.indices.at(-1),1);saveCart();showCart(true);$('panel').querySelector(`[data-minus="${index}"]`)?.focus({preventScroll:true});});
@@ -263,7 +299,7 @@
   }
   function showCheckout(){
     if(!cart.length){showCart();return;}routeSheet('checkout');
-    sheet('Оформление',detailsForm(),`<button type="submit" form="app-checkout-form" class="primary">Проверить заказ · ${money(amountTotal())}</button><p class="app-hint">Следующий шаг — проверка заказа перед отправкой менеджеру.</p>`,()=>showCart());
+    sheet('Оформление',detailsForm(),`<button type="submit" form="app-checkout-form" class="primary">Проверить заказ · ${money(amountTotal())}</button><p class="app-hint">Следующий шаг — проверка заказа перед отправкой менеджеру.</p>`,()=>{if(history.state?.fromTab&&history.state.returnHash==='#cart')history.back();else showCart();});
     const form=$('app-checkout-form');form.oninput=readDraft;
     form.querySelectorAll('[name="method"]').forEach(r=>r.onchange=()=>{readDraft();const pickup=draft.method==='pickup';$('app-pickup-fields').hidden=!pickup;$('app-delivery-fields').hidden=pickup;$('app-branch').required=pickup;$('app-city').required=!pickup;});
     form.onsubmit=e=>{e.preventDefault();readDraft();if(draft.method==='delivery'&&!draft.city){$('app-city').setCustomValidity('Укажите город доставки');$('app-city').reportValidity();return;}$('app-city').setCustomValidity('');showReview();};
@@ -297,7 +333,7 @@
     if(hash==='#checkout'||hash==='#review'){showCheckout();return;}
     if(hash==='#request'||hash==='#request-review'){showRequest();return;}
     if(/^#product-\d+$/.test(hash)){openProduct(Number(hash.slice(9)),false);return;}
-    screen='';$('overlay').classList.remove('open');unlock();if(!hash||hash==='#start')goHome(false);else originalRoute();syncPage();
+    screen='';closeTabView();$('overlay').classList.remove('open');unlock();if(!hash||hash==='#start')goHome(false);else originalRoute();syncPage();
   }
   applyCatalogRoute=appRoute;
   window.addEventListener('popstate',appRoute);window.addEventListener('hashchange',appRoute);
