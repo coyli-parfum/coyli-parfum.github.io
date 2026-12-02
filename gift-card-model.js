@@ -3,6 +3,10 @@
 'use strict';
 const art='assets/gifts/electronic/';
 const designs=[
+{id:'winter-skate',label:'Встретимся на катке',x:95,y:875,size:104,image:art+'winter-skate.webp'},
+{id:'winter-sled',label:'Подарок с ветерком',x:95,y:875,size:104,image:art+'winter-sled.webp'},
+{id:'winter-snow',label:'Планы на зиму',x:95,y:875,size:104,image:art+'winter-snow.webp'},
+
 {id:'hug',label:'Обнимаю',x:78,y:914,size:78,tone:'thread'},
 {id:'love',label:'С любовью',x:78,y:900,size:78},
 {id:'bloom',label:'свети и цвети',x:78,y:914,size:78},
@@ -13,7 +17,7 @@ const designs=[
 {id:'heart',label:'От всего сердца',x:100,y:890,size:94},
 {id:'bow',label:'Особенный момент',x:100,y:890,size:94},
 {id:'gift',label:'Маленькое чудо',x:100,y:890,size:94}
-].map(d=>({...d,image:art+d.id+(d.id==='bow'?'-refined':(['heart','gift'].includes(d.id)?'-full':''))+'.webp'}));
+].map(d=>({...d,image:d.image||art+d.id+(d.id==='bow'?'-refined':(['heart','gift'].includes(d.id)?'-full':''))+'.webp'}));
 const money=n=>new Intl.NumberFormat('ru-RU').format(n)+' ₽';
 const MIN_AMOUNT=1000,MAX_AMOUNT=50000;
 const validAmount=n=>Number.isSafeInteger(n)&&n>=MIN_AMOUNT&&n<=MAX_AMOUNT;
