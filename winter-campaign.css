@@ -1,0 +1,94 @@
+/* Winter coupon campaign, 1 December 2026 – 28 February 2027. */
+:root { --shop-paper:#f6f9fc; }
+body.app-home > header { position:relative; background:#edf6ff; }
+.app-home header .brand-logo { filter:none; }
+.app-home header .brand-nav,.app-home header .app-search-button { color:#0047bb; }
+.app-home header .bag { background:#0047bb; color:#fff; }
+body.app-home header .app-search-button { background:transparent; }
+body .hero.winter-campaign:not([hidden]) {
+ display:grid; grid-template-columns:1fr 1.15fr; align-items:center; gap:0 12px;
+ position:relative; isolation:isolate; min-height:560px; height:auto; padding:56px 44px 24px;
+ margin:0; border-radius:0 0 28px 28px; overflow:hidden;
+ background:radial-gradient(ellipse at 87% 3%,#c9e6ff 0,transparent 58%),linear-gradient(155deg,#edf6ff,#f7faff 70%,#fff);
+}
+.hero.winter-campaign::before,.hero.winter-campaign::after { display:none; }
+.winter-copy { position:relative; z-index:1; }
+.winter-campaign .winter-eyebrow,.winter-rules .winter-eyebrow { color:#42668c; font-size:12px; letter-spacing:.12em; line-height:1.5; margin:0 0 20px; }
+body .hero.winter-campaign h1 { font-size:clamp(36px,4.4vw,55px); font-weight:400; line-height:1.07; letter-spacing:-.045em; color:#0047bb; max-width:9.5em; margin:0 0 22px; }
+body .hero.winter-campaign .winter-lead { font-size:16px; line-height:1.6; color:#526579; margin:0 0 22px; }
+body .hero.winter-campaign .winter-threshold { font-size:17px; line-height:1.5; color:#234363; max-width:320px; margin:0 0 24px; }
+.winter-threshold span { white-space:nowrap; }
+.winter-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px 20px; }
+.winter-shop { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:14px 22px; border-radius:14px; background:#0047bb; color:white; text-decoration:none; font-size:15px; }
+.winter-shop:hover { background:#003792; }
+.winter-terms-button { border:0; background:none; color:#315579; font:inherit; font-size:14px; min-height:44px; padding:8px 0; text-decoration:underline; text-underline-offset:5px; cursor:pointer; }
+.winter-visual { position:relative; padding:28px 0 0; min-width:0; }
+.winter-coupon { display:block; width:100%; height:auto; border-radius:18px; transform:rotate(-8deg); box-shadow:0 25px 28px -17px #144d8377,0 3px 4px #fff; }
+body .hero.winter-campaign .winter-prizes { color:#526579; font-size:15px; text-align:center; line-height:1.55; margin:42px 0 12px; max-width:none; }
+.winter-spark { position:absolute; color:#60b9eb; font-size:48px; z-index:2; font-family:Arial,sans-serif; pointer-events:none; }
+.winter-spark-one { top:-24px; right:40px; }
+.winter-spark-two { bottom:58px; left:3px; color:#e4a927; font-size:37px; }
+.winter-dates { grid-column:1/-1; display:flex; justify-content:space-between; gap:16px; color:#57718c; font-size:12px; line-height:1.5; margin-top:42px; }
+.winter-dates>span:first-child { letter-spacing:.14em; }
+body.app-home .shop-menu { margin-top:0; background:rgba(246,249,252,.96); border-bottom:1px solid #e1eaf3; }
+body.app-home .shop-menu::before { display:none; }
+.winter-rules { padding:34px 30px 26px; margin:28px 0; background:#fff; border:1px solid #e0ebf5; border-radius:24px; scroll-margin-top:80px; }
+body:not(.app-home) .winter-rules { display:none; }
+.winter-rules-heading { display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.winter-rules .winter-eyebrow { margin-bottom:10px; }
+.winter-rules h2 { font-size:clamp(26px,3vw,36px); font-weight:400; line-height:1.15; letter-spacing:-.035em; margin:0; color:#0047bb; }
+.winter-people { display:block; position:relative; overflow:hidden; width:195px; aspect-ratio:.94; flex:none; pointer-events:none; }
+.winter-people img { position:absolute; top:0; height:100%; width:auto; max-width:none; }
+.winter-sled img { left:0; }
+.winter-skaters { aspect-ratio:1.1; }
+.winter-skaters img { left:-90%; }
+.winter-snowman img { right:0; }
+.winter-rules-heading .winter-people { width:160px; margin-top:-38px; margin-bottom:-20px; }
+.winter-steps { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; margin:26px 0 24px; }
+.winter-steps p { margin:0; font-size:15px; line-height:1.6; color:#586c80; }
+.winter-steps strong { display:block; color:#193f65; font-size:17px; font-weight:500; margin:0 0 7px; }
+#winter-terms { border-top:1px solid #e5edf6; padding-top:16px; color:#526579; font-size:14px; line-height:1.6; }
+#winter-terms summary { width:fit-content; cursor:pointer; color:#315579; min-height:32px; }
+#winter-terms p { margin:10px 0; max-width:760px; }
+.winter-divider { position:relative; height:135px; display:flex; justify-content:flex-end; align-items:center; margin:5px 0 -12px; padding-right:8%; overflow:hidden; }
+.winter-divider .winter-people { width:185px; }
+.winter-trail { position:absolute; width:80%; height:130px; left:-5%; bottom:22px; border-bottom:3px solid #d5eafa; border-radius:0 0 65% 42%; transform:rotate(-4deg); }
+.winter-divider:has(.winter-snowman) { justify-content:flex-start; padding-left:7%; }
+.winter-divider:has(.winter-snowman) .winter-trail { left:auto; right:-8%; transform:rotate(5deg); }
+.winter-divider-star { position:absolute; left:15%; top:53px; color:#83c2e8; font-size:25px; }
+.winter-divider:has(.winter-snowman) .winter-divider-star { left:auto; right:16%; color:#daa530; font-size:19px; }
+.brand-footer { position:relative; border-top-color:#dbe8f5; }
+.winter-shop:focus-visible,.winter-terms-button:focus-visible,#winter-terms summary:focus-visible { outline:3px solid #0047bb; outline-offset:5px; }
+@media(min-width:751px){body.app-home > header { max-width:1120px; padding:20px 44px; } body.app-home .wrap { max-width:1152px; }}
+@media(max-width:750px){
+ body.app-home > header { background:#e9f4ff; }
+ body .hero.winter-campaign:not([hidden]) { display:flex; flex-direction:column; align-items:stretch; gap:0; min-height:0; padding:28px 24px 23px; margin:0 -16px; width:calc(100% + 32px); border-radius:0; }
+ .winter-campaign .winter-eyebrow { font-size:10px; letter-spacing:.13em; margin-bottom:15px; }
+ body .hero.winter-campaign h1 { font-size:clamp(35px,9.3vw,58px); max-width:11em; margin-bottom:16px; }
+ body .hero.winter-campaign .winter-lead { display:none; }
+ body .hero.winter-campaign .winter-threshold { font-size:16px; margin-bottom:0; max-width:300px; }
+ .winter-copy { display:contents; }
+ .winter-copy .winter-eyebrow,.winter-copy h1,.winter-copy .winter-threshold { order:0; }
+ .winter-visual { order:1; padding:31px 7px 0; margin:10px 0 0; }
+ .winter-coupon { border-radius:12px; transform:rotate(-7deg); }
+ .winter-spark-one { font-size:34px; top:-5px; right:10px; }
+ .winter-spark-two { bottom:48px; left:-2px; font-size:28px; }
+ body .hero.winter-campaign .winter-prizes { margin:28px 0 0; font-size:14px; }
+ .winter-actions { order:2; justify-content:center; margin-top:18px; gap:4px 16px; }
+ .winter-shop { min-height:44px; padding:12px 19px; font-size:14px; }
+ .winter-terms-button { font-size:13px; }
+ .winter-dates { order:3; margin-top:18px; font-size:11px; }
+ .winter-dates>span:first-child { font-size:10px; letter-spacing:.1em; }
+ .winter-rules { margin:24px 0; padding:22px 20px 18px; border-radius:20px; }
+ .winter-rules-heading { position:relative; display:block; padding-right:68px; }
+ .winter-rules .winter-eyebrow { font-size:10px; letter-spacing:.08em; }
+ .winter-rules h2 { font-size:27px; }
+ .winter-rules-heading .winter-people { position:absolute; width:110px; right:-18px; bottom:-12px; margin:0; }
+ .winter-steps { grid-template-columns:1fr; gap:18px; margin:25px 0 20px; }
+ .winter-steps p { font-size:14px; line-height:1.55; }
+ .winter-steps strong { font-size:16px; margin-bottom:4px; }
+ .winter-divider { height:105px; padding-right:2%; margin-top:0; }
+ .winter-divider .winter-people { width:150px; }
+ .winter-trail { bottom:16px; }
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

@@ -74,6 +74,7 @@
     const container=$('home-shelves');
     container.hidden=!home;
     if(!home){container.replaceChildren();return;}
+    const winterScenes={'oil-perfume':'skaters','home':'snowman'};
     const shelves=[
       {title:'новинки',route:'new',match:x=>x.isNew===true},
       {title:'хиты парфюмерии',route:'oil-perfume',match:x=>['Оригинал','Селектив','Люкс'].includes(x.cat)},
@@ -85,7 +86,8 @@
       const isNew=route==='new';
       const items=p.filter(item=>isStorefrontProduct(item)&&match(item)&&(isNew||popularity.has(item.id)||item.isHit===true)).sort(isNew?(a,b)=>a.id-b.id:byPopularity).slice(0,8);
       if(!items.length)return '';
-      return `<section class="bestsellers" data-home-shelf="${route}" aria-label="${title}"><div class="bestsellers-heading"><h2>${title}</h2><a href="#${route}">все <span aria-hidden="true">›</span></a></div><div class="bestsellers-track">${items.map(item=>productCard(isNew?item:{...item,isHit:true})).join('')}</div></section>`;
+      const winterScene=winterScenes[route];
+      return `${winterScene?`<div class="winter-divider" aria-hidden="true"><span class="winter-trail"></span><span class="winter-people winter-${winterScene}"><img src="assets/winter-2026/winter-people.webp" alt="" width="1600" height="533" loading="lazy"></span><span class="winter-divider-star">✦</span></div>`:''}<section class="bestsellers" data-home-shelf="${route}" aria-label="${title}"><div class="bestsellers-heading"><h2>${title}</h2><a href="#${route}">все <span aria-hidden="true">›</span></a></div><div class="bestsellers-track">${items.map(item=>productCard(isNew?item:{...item,isHit:true})).join('')}</div></section>`;
     }).join('');
   }
 
