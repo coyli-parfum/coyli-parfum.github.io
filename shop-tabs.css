@@ -1,6 +1,6 @@
-/* COYLI: full-page destinations and a quieter storefront. */
+/* COYLI: standalone catalog, cart and more. The winter homepage keeps its own styles. */
 :root{--coyli-surface:#faf8f4;--coyli-quiet:#f5f2ec;--coyli-tint:#edf3fc;--coyli-ink:#17243a;--coyli-muted:#556174;--coyli-line:#e9e7e1;--coyli-r:18px}
-body{--shop-paper:#fff;color:var(--coyli-ink)}
+body:not(.app-home){--shop-paper:#fff;color:var(--coyli-ink)}
 .app-tab-view[hidden],body[data-app-view]>main.wrap,body[data-app-view] #coyli-side-trigger{display:none!important}
 .app-tab-view{width:min(100%,680px);margin:0 auto;padding:36px 26px 28px;min-height:calc(100vh - 92px);min-height:calc(100dvh - 92px)}
 .app-tab-panel{width:100%;min-height:inherit;display:flex;flex-direction:column;outline:0}
@@ -50,19 +50,6 @@ body[data-app-view="cart"] .app-tab-panel{min-height:calc(100dvh - 150px)}
 .app-tab-empty h2{color:var(--coyli-ink);font-size:21px;line-height:1.3;margin:0 0 8px;font-weight:640}
 .app-tab-empty p{margin:0;font-size:14px;color:var(--coyli-muted)}
 .app-tab-continue{width:100%}
-body.app-home>header{background:#fff}
-body.app-home header .bag{background:var(--coyli-tint);color:var(--app-blue);border-radius:var(--coyli-r)}
-body .hero.winter-campaign:not([hidden]){background:radial-gradient(ellipse at 87% 22%,#eeebe4 0,transparent 58%),linear-gradient(180deg,#faf8f4,#f7f4ed 70%,#faf8f4);border-radius:24px;min-height:0;padding-top:37px}
-body .hero.winter-campaign h1{color:var(--coyli-ink);font-weight:550}
-body .hero.winter-campaign .winter-threshold{color:var(--coyli-ink)}
-.winter-shop{border-radius:var(--coyli-r)}
-body.app-home .shop-menu{background:#fff}
-body.app-home .shop-menu::before{display:none}
-body.app-home #tabs.tabs{gap:7px;padding-top:10px;padding-bottom:10px;background:#fff}
-body.app-home #tabs .tab{background:var(--coyli-surface);padding:0 13px;border-radius:14px;min-height:42px;color:var(--coyli-ink);font-size:14px;letter-spacing:0}
-body.app-home #tabs .tab.active{background:var(--coyli-tint);color:var(--app-blue);font-weight:600}
-body.app-home .winter-gift-feature{background:var(--coyli-surface);border-radius:24px}
-body.app-home .winter-gift-feature .winter-gift-link{border-radius:var(--coyli-r)}
 @media(max-width:750px){
  body[data-app-view]>header{display:none!important}
  .app-tab-view{padding:calc(21px + env(safe-area-inset-top,0px)) 18px 0;min-height:calc(100dvh - var(--app-bottom))}
@@ -70,22 +57,9 @@ body.app-home .winter-gift-feature .winter-gift-link{border-radius:var(--coyli-r
  body[data-app-view="cart"] .app-tab-panel{min-height:calc(100dvh - var(--app-bottom) - 25px - env(safe-area-inset-top,0px))}
  .app-tab-head{margin-bottom:20px}
  .app-tab-footer{bottom:var(--app-bottom)}
- body .app-nav button{color:var(--coyli-muted);font-size:11px;gap:3px;background:transparent}
- body .app-nav button[aria-current=page]{color:var(--app-blue);background:transparent;font-weight:600}
- body .app-nav button[aria-current=page] .app-icon{box-sizing:content-box;padding:4px 10px;border-radius:12px;background:var(--coyli-tint)}
- body .app-nav .app-icon{width:21px;height:21px}
- body .hero.winter-campaign:not([hidden]){display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.82fr);align-items:center;gap:10px;width:100%;margin:0;border-radius:23px;padding:20px 14px 14px}
- body .hero.winter-campaign h1{font-size:clamp(23px,6.6vw,32px);max-width:100%;margin-bottom:11px}
- body .hero.winter-campaign .winter-threshold{font-size:13px;margin-bottom:5px;line-height:1.4}
- .winter-campaign .winter-eyebrow{margin-bottom:8px;font-size:9px;letter-spacing:.07em}
- .winter-actions{gap:2px 6px}
- .winter-shop{min-height:40px;padding:9px 12px;font-size:12px}
- .winter-terms-button{font-size:12px;min-height:40px}
- .winter-visual{padding:0}
- .winter-coupon{max-width:100%;border-radius:8px}
- .winter-spark{font-size:22px}
- body .hero.winter-campaign .winter-prizes{display:none}
- .winter-dates{margin-top:5px;font-size:10px;gap:6px}
- body.app-home .shop-menu{margin-top:0}
+ body:not(.app-home) .app-nav button{color:var(--coyli-muted);font-size:11px;gap:3px;background:transparent}
+ body:not(.app-home) .app-nav button[aria-current=page]{color:var(--app-blue);background:transparent;font-weight:600}
+ body:not(.app-home) .app-nav button[aria-current=page] .app-icon{box-sizing:content-box;padding:4px 10px;border-radius:12px;background:var(--coyli-tint)}
+ body:not(.app-home) .app-nav .app-icon{width:21px;height:21px}
 }
-@media(max-width:360px){.app-tab-view{padding-left:14px;padding-right:14px}.app-tab-panel .app-cart-row{grid-template-columns:58px 1fr;padding:12px}.app-directory-search{padding-left:10px;gap:6px}.app-directory-search input{font-size:15px}.winter-dates>span:first-child{letter-spacing:.03em}}
+@media(max-width:360px){.app-tab-view{padding-left:14px;padding-right:14px}.app-tab-panel .app-cart-row{grid-template-columns:58px 1fr;padding:12px}.app-directory-search{padding-left:10px;gap:6px}.app-directory-search input{font-size:15px}}
