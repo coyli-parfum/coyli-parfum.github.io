@@ -28,6 +28,7 @@
   let screen = '', restoreFocus = null, modalReturnHash = '', toastTimer, undoCart = null;
   let draft = {method:'pickup',branch:'',city:'',name:'',comment:''};
   let installPrompt = null;
+  let requestBonuses = false;
 
   const nav = document.createElement('nav');
   nav.className = 'app-nav'; nav.setAttribute('aria-label','Основная навигация');
@@ -278,11 +279,43 @@
     undoCart=g.indices.map(i=>({index:i,item:{...cart[i]}}));const removed=new Set(g.indices);cart=cart.filter((_,i)=>!removed.has(i));saveCart();showCart(true);
     notify('Товар удалён','Вернуть',()=>{if(undoCart){for(const entry of undoCart)cart.splice(Math.min(entry.index,cart.length),0,entry.item);undoCart=null;saveCart();showCart(true);}});
   }
+  const fulfilmentBranches=[['Ньютон','ТК «Ньютон» · Партизана Железняка, 17'],['Квант','ТК «Квант» · Красной Армии, 10'],['Городской','ТЦ «Городской» · Красноярский рабочий, 8']];
+  function hasOriginals(){return cart.some(x=>x.cat==='Оригинал');}
+  function syncOriginalBranch(){
+    if(hasOriginals()&&draft.method==='pickup')draft.branch='Ньютон';
+  }
+  function branchOptions(){
+    const originals=hasOriginals();
+    return '<option value="">Выберите филиал</option>'+fulfilmentBranches.map(([id,text])=>`<option value="${id}" ${draft.branch===id?'selected':''} ${originals&&id!=='Ньютон'?'disabled':''}>${text}</option>`).join('');
+  }
+  function cartFulfilment(){
+    return `<fieldset class="app-cart-fulfilment"><legend>Как получить заказ?</legend><div class="app-choice-grid"><label><input type="radio" name="cart-method" value="pickup" ${draft.method==='pickup'?'checked':''}>Самовывоз</label><label><input type="radio" name="cart-method" value="delivery" ${draft.method==='delivery'?'checked':''}>Доставка</label></div><div id="cart-pickup-fields" ${draft.method==='pickup'?'':'hidden'}><label class="app-field"><span>Бутик</span><select id="cart-branch">${branchOptions()}</select></label>${hasOriginals()?'<p class="app-field-help">Оригиналы можно забрать только в «Ньютоне».</p>':''}</div><div id="cart-delivery-fields" ${draft.method==='delivery'?'':'hidden'}><label class="app-field"><span>Город доставки</span><input id="cart-city" value="${esc(draft.city)}" placeholder="Например, Красноярск" autocomplete="address-level2" maxlength="100"></label><p class="app-field-help">Адрес и срок согласуем с менеджером.</p></div></fieldset>`;
+  }
+  function cartFee(total){
+    return draft.method==='pickup'?'Бесплатно':total>=5000?'Бесплатно':'Уточнит менеджер';
+  }
+  function refreshCartFulfilment(total){
+    const pickup=draft.method==='pickup';
+    syncOriginalBranch();
+    $('cart-branch').value=draft.branch;
+    $('cart-pickup-fields').hidden=!pickup;$('cart-delivery-fields').hidden=pickup;
+    $('cart-delivery-progress').hidden=pickup;
+    $('cart-method-summary').textContent=pickup?'Самовывоз':'Доставка';
+    $('cart-fee-summary').textContent=cartFee(total);
+    $('cart-total-label').textContent=!pickup&&total<5000?'Итого без доставки':'Итого';
+  }
+
   showCart=function(keep=false){
     repriceCart();routeSheet('cart');const rows=groups(),total=amountTotal();
     if(!rows.length){sheet('Корзина',`<div class="app-empty app-tab-empty">${icon('bag')}<h2>Корзина пока пустая</h2><p>Добавьте то, что хочется попробовать.</p></div><button type="button" class="primary app-tab-continue" id="app-empty-catalog">В каталог</button>`);$('app-empty-catalog').onclick=showCategories;return;}
-    const body=saleNote()+rows.map((g,i)=>{const x=g.item,item=productFor(x),bundle=!!x.bundleInstance;return `<div class="app-cart-row"><div class="app-cart-thumb">${item?productPhoto(item,x.vol):icon('bag')}</div><div class="app-cart-content"><h3>${esc(groupTitle(g))}</h3><button class="app-remove" type="button" data-remove-group="${i}" aria-label="Удалить ${esc(groupTitle(g))}">${icon('trash')}</button><p class="app-cart-detail">${esc(groupDetails(g))}</p>${bundle&&x.packaging?'<p class="app-cart-detail">Фирменный пакет в комплекте</p>':''}<div class="app-cart-row-bottom">${bundle?'':`<div class="app-quantity"><button type="button" data-minus="${i}" aria-label="Уменьшить количество ${esc(x.name)}">−</button><output aria-label="Количество ${esc(x.name)}">${g.indices.length}</output><button type="button" data-plus="${i}" aria-label="Увеличить количество ${esc(x.name)}">+</button></div>`}<strong>${money(g.total)}</strong></div></div></div>`;}).join('')+`${cart.some(x=>x.cat==='Оригинал')?`<div class="app-cart-pickup">${icon('pin')}<span><strong>Самовывоз: ТК «Ньютон»</strong><small>Оригиналы только в этом бутике</small></span></div>`:''}<div class="app-delivery-progress">${total>=5000?'Доставка бесплатно':`До бесплатной доставки — ${money(5000-total)}`}<div class="app-progress-track"><span style="width:${Math.min(total/5000*100,100)}%"></span></div></div><p class="app-checkout-note">Наличие товаров и условия получения подтвердит менеджер. Оплата — после согласования заказа.</p>`;
-    sheet('Корзина',body,`<div class="app-cart-total"><span>Товары</span><strong>${money(total)}</strong></div><button type="button" class="primary" id="app-checkout">К оформлению</button>`,null,keep);
+    syncOriginalBranch();
+    const body=cartFulfilment()+saleNote()+rows.map((g,i)=>{const x=g.item,item=productFor(x),bundle=!!x.bundleInstance;return `<div class="app-cart-row"><div class="app-cart-thumb">${item?productPhoto(item,x.vol):icon('bag')}</div><div class="app-cart-content"><h3>${esc(groupTitle(g))}</h3><button class="app-remove" type="button" data-remove-group="${i}" aria-label="Удалить ${esc(groupTitle(g))}">${icon('trash')}</button><p class="app-cart-detail">${esc(groupDetails(g))}</p>${bundle&&x.packaging?'<p class="app-cart-detail">Фирменный пакет в комплекте</p>':''}<div class="app-cart-row-bottom">${bundle?'':`<div class="app-quantity"><button type="button" data-minus="${i}" aria-label="Уменьшить количество ${esc(x.name)}">−</button><output aria-label="Количество ${esc(x.name)}">${g.indices.length}</output><button type="button" data-plus="${i}" aria-label="Увеличить количество ${esc(x.name)}">+</button></div>`}<strong>${money(g.total)}</strong></div></div></div>`;}).join('')+`<div class="app-delivery-progress" id="cart-delivery-progress" ${draft.method==='pickup'?'hidden':''}>${total>=5000?'Доставка бесплатно':`До бесплатной доставки: ${money(5000-total)}`}<div class="app-progress-track"><span style="width:${Math.min(total/5000*100,100)}%"></span></div></div><section class="app-cart-bonuses" aria-label="Бонусы COYLI"><div class="app-cart-bonus-head"><strong>Бонусы COYLI</strong><a href="https://t.me/Coyly_Bot?start=ref=ckzVnuj2N4" target="_blank" rel="noopener noreferrer">Открыть карту ↗</a></div><label class="app-cart-bonus-option"><input id="cart-request-bonuses" type="checkbox" ${requestBonuses?'checked':''}>Хочу списать бонусы</label><p>Менеджер проверит карту и скажет, сколько можно списать. Пока бонусы не вычтены из суммы.</p></section><p class="app-checkout-note">Наличие подтвердит менеджер. Оплата после согласования заказа.</p>`;
+    sheet('Корзина',body,`<div class="app-cart-fee"><span id="cart-method-summary"></span><strong id="cart-fee-summary"></strong></div><div class="app-cart-total"><span id="cart-total-label"></span><strong>${money(total)}</strong></div><button type="button" class="primary" id="app-checkout">К оформлению</button>`,null,keep);
+    refreshCartFulfilment(total);
+    $('panel').querySelectorAll('[name="cart-method"]').forEach(r=>r.onchange=()=>{draft.method=r.value;refreshCartFulfilment(total);});
+    $('cart-branch').onchange=e=>{draft.branch=e.target.value;};
+    $('cart-city').oninput=e=>{draft.city=e.target.value.trim();};
+    $('cart-request-bonuses').onchange=e=>{requestBonuses=e.target.checked;};
     $('app-checkout').onclick=showCheckout;
     $('panel').querySelectorAll('[data-remove-group]').forEach(b=>b.onclick=()=>removeGroup(rows[Number(b.dataset.removeGroup)]));
     $('panel').querySelectorAll('[data-minus]').forEach(b=>b.onclick=()=>{const index=b.dataset.minus,g=rows[Number(index)];if(g.indices.length===1){removeGroup(g);return;}cart.splice(g.indices.at(-1),1);saveCart();showCart(true);$('panel').querySelector(`[data-minus="${index}"]`)?.focus({preventScroll:true});});
@@ -290,8 +323,8 @@
   };
 
   function detailsForm(){
-    const originals=cart.some(x=>x.cat==='Оригинал');if(originals&&draft.branch&&draft.branch!=='Ньютон')draft.branch='Ньютон';
-    return `<div class="app-checkout-steps"><b>1. Получение</b><span></span>2. Проверка</div><h3>Как вам удобно?</h3><form id="app-checkout-form"><div class="app-choice-grid"><label><input type="radio" name="method" value="pickup" ${draft.method==='pickup'?'checked':''}>Самовывоз</label><label><input type="radio" name="method" value="delivery" ${draft.method==='delivery'?'checked':''}>Доставка</label></div><div id="app-pickup-fields" ${draft.method==='pickup'?'':'hidden'}><label class="app-field"><span>Филиал</span><select name="branch" id="app-branch" ${draft.method==='pickup'?'required':''}><option value="">Выберите филиал</option>${[['Ньютон','ТК «Ньютон» · Партизана Железняка, 17'],['Квант','ТК «Квант» · Красной Армии, 10'],['Городской','ТЦ «Городской» · Красноярский рабочий, 8']].map(([id,text])=>`<option value="${id}" ${draft.branch===id?'selected':''} ${originals&&id!=='Ньютон'?'disabled':''}>${text}</option>`).join('')}</select><span class="app-field-help">${originals?'Оригинальная парфюмерия представлена в ТК «Ньютон».':'Наличие товаров в выбранном филиале подтвердит менеджер.'}</span></label></div><div id="app-delivery-fields" ${draft.method==='delivery'?'':'hidden'}><label class="app-field"><span>Город доставки</span><input name="city" id="app-city" value="${esc(draft.city)}" placeholder="Например, Красноярск" autocomplete="address-level2" maxlength="100" ${draft.method==='delivery'?'required':''}><span class="app-field-help">Адрес и способ доставки согласуем с вами в Telegram.${amountTotal()>=5000?' Доставка бесплатно.':' Стоимость доставки уточнит менеджер.'}</span></label></div><label class="app-field"><span>Как к вам обращаться <small>· необязательно</small></span><input name="customerName" value="${esc(draft.name)}" autocomplete="given-name" maxlength="80" placeholder="Ваше имя"></label><label class="app-field"><span>Комментарий <small>· необязательно</small></span><textarea name="comment" maxlength="500" rows="3" placeholder="Пожелания к заказу или вопрос">${esc(draft.comment)}</textarea></label></form>`;
+    const originals=hasOriginals();syncOriginalBranch();
+    return `<div class="app-checkout-steps"><b>1. Получение</b><span></span>2. Проверка</div><h3>Как вам удобно?</h3><form id="app-checkout-form"><div class="app-choice-grid"><label><input type="radio" name="method" value="pickup" ${draft.method==='pickup'?'checked':''}>Самовывоз</label><label><input type="radio" name="method" value="delivery" ${draft.method==='delivery'?'checked':''}>Доставка</label></div><div id="app-pickup-fields" ${draft.method==='pickup'?'':'hidden'}><label class="app-field"><span>Филиал</span><select name="branch" id="app-branch" ${draft.method==='pickup'?'required':''}>${branchOptions()}</select><span class="app-field-help">${originals?'Оригинальная парфюмерия представлена в ТК «Ньютон».':'Наличие товаров в выбранном филиале подтвердит менеджер.'}</span></label></div><div id="app-delivery-fields" ${draft.method==='delivery'?'':'hidden'}><label class="app-field"><span>Город доставки</span><input name="city" id="app-city" value="${esc(draft.city)}" placeholder="Например, Красноярск" autocomplete="address-level2" maxlength="100" ${draft.method==='delivery'?'required':''}><span class="app-field-help">Адрес и способ доставки согласуем с вами в Telegram.${amountTotal()>=5000?' Доставка бесплатно.':' Стоимость доставки уточнит менеджер.'}</span></label></div><label class="app-field"><span>Как к вам обращаться <small>· необязательно</small></span><input name="customerName" value="${esc(draft.name)}" autocomplete="given-name" maxlength="80" placeholder="Ваше имя"></label><label class="app-field"><span>Комментарий <small>· необязательно</small></span><textarea name="comment" maxlength="500" rows="3" placeholder="Пожелания к заказу или вопрос">${esc(draft.comment)}</textarea></label></form>`;
   }
   function readDraft(){
     const f=$('app-checkout-form');if(!f)return;
@@ -301,14 +334,14 @@
     if(!cart.length){showCart();return;}routeSheet('checkout');
     sheet('Оформление',detailsForm(),`<button type="submit" form="app-checkout-form" class="primary">Проверить заказ · ${money(amountTotal())}</button><p class="app-hint">Следующий шаг — проверка заказа перед отправкой менеджеру.</p>`,()=>{if(history.state?.fromTab&&history.state.returnHash==='#cart')history.back();else showCart();});
     const form=$('app-checkout-form');form.oninput=readDraft;
-    form.querySelectorAll('[name="method"]').forEach(r=>r.onchange=()=>{readDraft();const pickup=draft.method==='pickup';$('app-pickup-fields').hidden=!pickup;$('app-delivery-fields').hidden=pickup;$('app-branch').required=pickup;$('app-city').required=!pickup;});
+    form.querySelectorAll('[name="method"]').forEach(r=>r.onchange=()=>{readDraft();const pickup=draft.method==='pickup';syncOriginalBranch();$('app-branch').value=draft.branch;$('app-pickup-fields').hidden=!pickup;$('app-delivery-fields').hidden=pickup;$('app-branch').required=pickup;$('app-city').required=!pickup;});
     form.onsubmit=e=>{e.preventDefault();readDraft();if(draft.method==='delivery'&&!draft.city){$('app-city').setCustomValidity('Укажите город доставки');$('app-city').reportValidity();return;}$('app-city').setCustomValidity('');showReview();};
     $('app-city').addEventListener('input',()=>{$('app-city').setCustomValidity('');});
   }
   cartText=function(){repriceCart();
     const rows=groups();
     const lines=rows.map((g,i)=>`${i+1}. ${groupTitle(g)}\n${groupDetails(g)}${g.item.bundleInstance?'':' · '+g.indices.length+' шт.'} — ${money(g.total)}`);
-    return J.message({...draft,purpose:draft.method},{itemsText:lines.join('\n\n'),total:money(amountTotal())})+(cart.some(x=>x.packaging)?'\n\nФирменный пакет к каждому подарку — бесплатно.':'');
+    return J.message({...draft,purpose:draft.method},{itemsText:lines.join('\n\n'),total:money(amountTotal())})+(requestBonuses?'\n\nХочу списать бонусы COYLI. Подскажите, сколько бонусов доступно для этого заказа.':'')+(cart.some(x=>x.packaging)?'\n\nФирменный пакет к каждому подарку — бесплатно.':'');
   };
   async function copyOrder(){
     try{await navigator.clipboard.writeText(cartText());notify('Заказ скопирован');}
@@ -318,7 +351,7 @@
     if(!cart.length){showCart();return;}routeSheet('review');
     const text=cartText(),long=[...text].length>3800||encodeURIComponent(text).length>14000;
     const url='https://t.me/coyli_parfum'+(long?'':'?text='+encodeURIComponent(text));
-    const body=`<div class="app-checkout-steps">1. Получение<span></span><b>2. Проверка</b></div><h3>Всё верно?</h3><div class="app-review-items">${groups().map(g=>`<div class="app-review-line"><span>${esc(groupTitle(g))}<small>${esc(groupDetails(g))}${g.item.bundleInstance?'':' · '+g.indices.length+' шт.'}</small></span><strong>${money(g.total)}</strong></div>`).join('')}</div><div class="app-cart-total"><span>Товары</span><strong>${money(amountTotal())}</strong></div><dl class="app-review-info"><dt>Получение</dt><dd>${draft.method==='delivery'?'Доставка · '+esc(draft.city):'Самовывоз · '+esc(draft.branch)}</dd>${draft.method==='delivery'?`<dt>Доставка</dt><dd>${amountTotal()>=5000?'Бесплатно':'Стоимость уточнит менеджер'}</dd>`:''}${draft.name?'<dt>Имя</dt><dd>'+esc(draft.name)+'</dd>':''}${draft.comment?'<dt>Комментарий</dt><dd>'+esc(draft.comment)+'</dd>':''}</dl><p class="app-checkout-note">Заказ ещё не отправлен. В Telegram проверьте сообщение и нажмите «Отправить». Менеджер подтвердит наличие, итоговую сумму и оплату.</p><details class="app-product-description"><summary>Текст сообщения ${icon('down')}</summary><label class="app-sr" for="app-order-text">Сообщение менеджеру</label><textarea id="app-order-text" class="app-order-text" readonly>${esc(text)}</textarea></details>`;
+    const body=`<div class="app-checkout-steps">1. Получение<span></span><b>2. Проверка</b></div><h3>Всё верно?</h3><div class="app-review-items">${groups().map(g=>`<div class="app-review-line"><span>${esc(groupTitle(g))}<small>${esc(groupDetails(g))}${g.item.bundleInstance?'':' · '+g.indices.length+' шт.'}</small></span><strong>${money(g.total)}</strong></div>`).join('')}</div><div class="app-cart-total"><span>Товары</span><strong>${money(amountTotal())}</strong></div><dl class="app-review-info"><dt>Получение</dt><dd>${draft.method==='delivery'?'Доставка · '+esc(draft.city):'Самовывоз · '+esc(draft.branch)}</dd>${draft.method==='delivery'?`<dt>Доставка</dt><dd>${amountTotal()>=5000?'Бесплатно':'Стоимость уточнит менеджер'}</dd>`:''}${requestBonuses?'<dt>Бонусы COYLI</dt><dd>Запрос на списание. Сумму подтвердит менеджер.</dd>':''}${draft.name?'<dt>Имя</dt><dd>'+esc(draft.name)+'</dd>':''}${draft.comment?'<dt>Комментарий</dt><dd>'+esc(draft.comment)+'</dd>':''}</dl><p class="app-checkout-note">Заказ ещё не отправлен. В Telegram проверьте сообщение и нажмите «Отправить». Менеджер подтвердит наличие, итоговую сумму и оплату.</p><details class="app-product-description"><summary>Текст сообщения ${icon('down')}</summary><label class="app-sr" for="app-order-text">Сообщение менеджеру</label><textarea id="app-order-text" class="app-order-text" readonly>${esc(text)}</textarea></details>`;
     sheet('Проверка заказа',body,`${long?'<p class="app-order-warning">Заказ получился длинным. Скопируйте текст и отправьте его менеджеру частями.</p>':''}<a class="primary app-telegram-link" id="app-telegram" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Открыть заказ в Telegram</a><button type="button" class="app-secondary-action" id="app-copy-order">Скопировать заказ</button><p class="app-hint">Если текст не появился в Telegram, скопируйте его и вставьте в чат.</p>`,showCheckout);
     $('app-copy-order').onclick=copyOrder;
   }
@@ -385,4 +418,3 @@
   window.addEventListener('focus',refreshSaleBoundary);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSaleBoundary();});
 })();
-

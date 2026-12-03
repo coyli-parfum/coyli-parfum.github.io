@@ -63,3 +63,21 @@ body[data-app-view="cart"] .app-tab-panel{min-height:calc(100dvh - 150px)}
  body:not(.app-home) .app-nav .app-icon{width:21px;height:21px}
 }
 @media(max-width:360px){.app-tab-view{padding-left:14px;padding-right:14px}.app-tab-panel .app-cart-row{grid-template-columns:58px 1fr;padding:12px}.app-directory-search{padding-left:10px;gap:6px}.app-directory-search input{font-size:15px}}
+
+/* Fulfilment and loyalty are visible before leaving the cart. */
+body[data-app-view="cart"] {background:#f5f7fa}
+.app-cart-fulfilment,.app-cart-bonuses {min-width:0;margin:0 0 12px;border:1px solid var(--coyli-line);border-radius:var(--coyli-r);background:#fff;padding:14px}
+.app-cart-fulfilment legend {padding:0 5px;color:var(--coyli-ink);font-weight:600;font-size:15px}
+.app-cart-fulfilment .app-choice-grid {margin:0 0 9px}
+.app-cart-fulfilment .app-choice-grid label {cursor:pointer;min-height:44px;background:var(--coyli-surface);border:1px solid transparent;border-radius:12px;padding:8px;font-size:14px}
+.app-cart-fulfilment .app-choice-grid label:has(input:checked) {background:var(--coyli-tint);border-color:#b9cfee;color:var(--app-blue)}
+.app-cart-fulfilment .app-choice-grid input,.app-cart-bonus-option input {accent-color:var(--app-blue)}
+.app-cart-fulfilment .app-field {margin:6px 0 0}
+.app-cart-fulfilment .app-field-help {margin:6px 0 0}
+.app-cart-bonus-head {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px}
+.app-cart-bonus-head a {font-size:13px;color:var(--app-blue);display:inline-flex;align-items:center;min-height:36px}
+.app-cart-bonus-option {display:flex;gap:9px;min-height:44px;align-items:center;font-size:15px;cursor:pointer}
+.app-cart-bonus-option input {width:18px;height:18px;margin:0}
+.app-cart-bonuses p {margin:0;color:var(--coyli-muted);font-size:13px;line-height:1.45}
+.app-cart-fee {display:flex;justify-content:space-between;gap:9px;margin:4px 0 5px;color:var(--coyli-muted);font-size:13px}
+body[data-app-view="cart"] .app-tab-footer {padding-inline:10px;border-radius:14px 14px 0 0}
