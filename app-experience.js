@@ -163,10 +163,10 @@
     'Оригинал':['assets/originals/62615.jpg'],
     'Селектив':['assets/perfumes/32172.jpg'],
     'Люкс':['assets/perfumes/9099.jpg'],
-    'Крем-баттер':['assets/butters/papaya-75-white-top-20261118.webp'],
-    'Мисты':['assets/mists/orange-ice-cream-80ml-cutout-20261118.webp'],
+    'Крем-баттер':['assets/butters/brownie-75-white-top-20261118.webp'],
+    'Мисты':['assets/mists/pear-20261015.jpg'],
     'Свеча':['assets/bottles/combo-candle.webp'],
-    'Диффузор':['assets/bottles/combo-diffuser.webp'],
+    'Диффузор':['product-09.jpg'],
     'Подарочные карты':['assets/gifts/electronic/winter-skate.webp'],
     'Автопарфюм':['assets/bottles/combo-car.webp']
   };
