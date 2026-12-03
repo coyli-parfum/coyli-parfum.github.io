@@ -120,7 +120,7 @@ body[data-app-view="cart"] #app-checkout,body[data-app-view="cart"] .app-tab-con
 
 /* Photo-first category cards and rounded service shortcuts. */
 body[data-app-view="categories"],body[data-app-view="more"] {--directory-tile:#f3f3f5;--directory-radius:24px;background:#fff}
-body[data-app-view="categories"] {--directory-tile:#f9f8f6;--directory-original:#f6f7fa;--directory-edge:#edeae6}
+body[data-app-view="categories"] {--directory-tile:#f5f5f5;--directory-edge:#ebebeb}
 :is(body[data-app-view="categories"],body[data-app-view="more"]) .app-tab-head {margin-bottom:15px}
 :is(body[data-app-view="categories"],body[data-app-view="more"]) .app-tab-head h1 {font-size:clamp(27px,6.6vw,36px);font-weight:680}
 :is(body[data-app-view="categories"],body[data-app-view="more"]) .app-tab-subtitle {font-size:clamp(19px,4.6vw,22px);font-weight:675;margin:20px 0 9px}
@@ -129,7 +129,7 @@ body[data-app-view="categories"] {--directory-tile:#f9f8f6;--directory-original:
 .app-directory-primary .app-category-card,.app-directory-grid .app-category-card {position:relative;display:grid;align-content:stretch;align-items:stretch;justify-items:stretch;gap:0;overflow:hidden;padding:0;border-radius:var(--directory-radius);background:var(--directory-tile);min-height:0}
 .app-directory-grid {gap:8px}
 .app-directory-grid .app-category-card {grid-template-rows:auto 1fr;min-height:121px}
-.app-directory-primary .app-category-card {display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;min-height:94px;background:#edf3fc}
+.app-directory-primary .app-category-card {display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;min-height:94px;background:var(--directory-tile)}
 .app-category-caption {position:relative;z-index:1;display:block;padding:11px 12px 0}
 .app-directory-primary .app-category-caption {padding:10px 0 10px 15px}
 .app-category-card strong {font-weight:670;font-size:15px;line-height:1.2}
@@ -161,9 +161,7 @@ body[data-app-view="categories"] {--directory-tile:#f9f8f6;--directory-original:
 .app-category-media .app-cover-photo,.app-directory-primary .app-category-pair .app-cover-photo {height:76px;width:auto;max-width:90%;object-fit:contain;mix-blend-mode:multiply;transform:none;margin:0}
 .app-category-media.app-category-pair .app-cover-photo {width:calc(50% - 4px);height:76px;max-width:80px;margin:0 2px}
 .app-directory-primary .app-category-media {height:104px;padding:4px 8px}
-.app-directory-primary .app-category-card {background:var(--directory-original)}
 body[data-app-view="categories"] :is(.app-category-card,.app-directory-search,.app-directory-pills button) {box-shadow:inset 0 0 0 1px var(--directory-edge)}
-body[data-app-view="categories"] :is([data-app-category="Крем-баттер"],[data-app-category="Мисты"]) {background:#fbf7f1}
 .app-category-card[data-app-category="Мисты"] .app-cover-photo {transform:scale(1.9)}
 .app-category-card[data-app-category="Крем-баттер"] .app-cover-photo {transform:scale(1.18)}
 .app-oil-directory .app-category-media .app-cover-photo {transform:none}
@@ -202,6 +200,7 @@ body[data-app-view="categories"] :is([data-app-category="Крем-баттер"]
 .app-collection-image[data-look="gift"] {background:#e5edf9}
 .app-collection-image img {width:72px;height:72px;object-fit:contain;mix-blend-mode:multiply;mask-image:radial-gradient(ellipse 71% 71% at center,#000 63%,transparent 98%)}
 .app-collection-image img {width:63px;height:63px}
+.app-directory-collections .app-collection-image[data-look] {background:var(--directory-tile)}
 .app-collection-back {min-height:40px;display:inline-flex;align-items:center;gap:5px;color:#0047bb;text-decoration:none;font-size:14px}
 .app-collection-back .app-icon {width:16px;height:16px}
 .app-collection-intro {margin:3px 0 15px;font-size:14px;color:#556174}

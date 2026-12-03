@@ -160,7 +160,7 @@
     syncPage();if(restoreFocus?.isConnected&&!restoreFocus.closest('#panel'))restoreFocus.focus({preventScroll:true});
   };
   const catalogPhotos={
-    'Оригинал':['assets/originals/57246.jpg','assets/originals/62615.jpg'],
+    'Оригинал':['assets/originals/62615.jpg'],
     'Селектив':['assets/perfumes/32172.jpg'],
     'Люкс':['assets/perfumes/9099.jpg'],
     'Крем-баттер':['assets/butters/papaya-75-white-top-20261118.webp'],
@@ -189,7 +189,7 @@
     ];
     return items.map(([route,title,look,id])=>{
       const actual=(id&&p.find(x=>x.id===id&&shelfAvailable(x))?.image)||null;
-      const fallback=look==='sweet'?'assets/perfumes/46262.jpg':look==='hits'?catalogPhotos['Селектив'][0]:look==='originals'?catalogPhotos['Оригинал'][1]:catalogPhotos['Подарочные карты'][0];
+      const fallback=look==='sweet'?'assets/perfumes/46262.jpg':look==='hits'?catalogPhotos['Селектив'][0]:look==='originals'?catalogPhotos['Оригинал'][0]:catalogPhotos['Подарочные карты'][0];
       return `<a href="#${route}" class="app-collection-tile"><span class="app-collection-image" data-look="${look}">${catalogPhoto(actual||fallback)}</span><strong>${title}</strong></a>`;
     }).join('');
   }
