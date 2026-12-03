@@ -161,10 +161,12 @@
   };
   const catalogPhotos={
     'Оригинал':['assets/originals/57246.jpg','assets/originals/62615.jpg'],
-    'Селектив':['assets/perfumes/32172.jpg','assets/perfumes/46262.jpg'],
-    'Люкс':['assets/perfumes/9099.jpg','assets/perfumes/25324.jpg'],
-    'Для тела':['assets/butters/papaya-75-white-top-20261118.webp','assets/bottles/combo-mist.webp'],
-    'Для дома':['assets/bottles/combo-candle.webp','assets/bottles/combo-diffuser.webp'],
+    'Селектив':['assets/perfumes/32172.jpg'],
+    'Люкс':['assets/perfumes/9099.jpg'],
+    'Крем-баттер':['assets/butters/papaya-75-white-top-20261118.webp'],
+    'Мисты':['assets/mists/orange-ice-cream-80ml-cutout-20261118.webp'],
+    'Свеча':['assets/bottles/combo-candle.webp'],
+    'Диффузор':['assets/bottles/combo-diffuser.webp'],
     'Подарочные карты':['assets/gifts/electronic/winter-skate.webp'],
     'Автопарфюм':['assets/bottles/combo-car.webp']
   };
@@ -187,7 +189,7 @@
     ];
     return items.map(([route,title,look,id])=>{
       const actual=(id&&p.find(x=>x.id===id&&shelfAvailable(x))?.image)||null;
-      const fallback=look==='sweet'?catalogPhotos['Селектив'][1]:look==='hits'?catalogPhotos['Селектив'][0]:look==='originals'?catalogPhotos['Оригинал'][1]:catalogPhotos['Подарочные карты'][0];
+      const fallback=look==='sweet'?'assets/perfumes/46262.jpg':look==='hits'?catalogPhotos['Селектив'][0]:look==='originals'?catalogPhotos['Оригинал'][1]:catalogPhotos['Подарочные карты'][0];
       return `<a href="#${route}" class="app-collection-tile"><span class="app-collection-image" data-look="${look}">${catalogPhoto(actual||fallback)}</span><strong>${title}</strong></a>`;
     }).join('');
   }
@@ -228,7 +230,7 @@
     sheet('Каталог',`<form class="app-directory-search" role="search"><label for="app-directory-query" class="app-sr">Аромат, бренд или нота</label>${icon('search')}<input type="search" id="app-directory-query" enterkeyhint="search" placeholder="Аромат, бренд или нота" required><button type="submit">Найти</button></form>
       <div class="app-directory-primary">${card('Оригинал','Оригиналы','Распив в «Ньютоне»')}</div>
       <section aria-labelledby="app-oil-title"><h2 class="app-tab-subtitle" id="app-oil-title">Масляные концентраты</h2><div class="app-directory-grid app-oil-directory">${card('Селектив','Селектив')}${card('Люкс','Люкс')}</div></section>
-      <section aria-labelledby="app-other-title"><h2 class="app-tab-subtitle" id="app-other-title">Другие разделы</h2><div class="app-directory-grid">${card('Для тела','Для тела')}${card('Для дома','Для дома')}${card('Подарочные карты','Сертификаты')}${card('Автопарфюм','Для авто')}</div></section>
+      <section aria-labelledby="app-other-title"><h2 class="app-tab-subtitle" id="app-other-title">Другие разделы</h2><div class="app-directory-grid">${card('Крем-баттер','Крем-баттеры')}${card('Мисты','Мисты для тела')}${card('Свеча','Свечи')}${card('Диффузор','Диффузоры')}${card('Подарочные карты','Сертификаты')}${card('Автопарфюм','Для авто')}</div></section>
        <section class="app-directory-collections" aria-labelledby="app-collection-title"><h2 class="app-tab-subtitle" id="app-collection-title">Подборки</h2><div class="app-shelf-track" tabindex="0" role="group" aria-label="Подборки, листать вправо и влево">${collectionStrip()}</div><div class="app-directory-pills">${catalogCollections.map(c=>`<button type="button" data-app-category="${esc(c)}">${esc(c)}</button>`).join('')}</div></section>`);
     $('panel').querySelectorAll('[data-app-category]').forEach(b=>b.onclick=()=>selectCategory(b.dataset.appCategory));
     $('panel').querySelector('form').onsubmit=e=>{e.preventDefault();const q=$('app-directory-query').value.trim();if(!q)return;selectCategory('Все товары');$('search').value=q;$('search').dispatchEvent(new Event('input',{bubbles:true}));};
