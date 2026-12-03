@@ -163,3 +163,57 @@ body[data-app-view="categories"],body[data-app-view="more"] {--directory-tile:#f
 .app-more-install p {padding:8px 8px 0}
 @media(max-width:750px){:is(body[data-app-view="categories"],body[data-app-view="more"]) .app-tab-view {padding:calc(18px + env(safe-area-inset-top,0px)) 12px 0}:is(body[data-app-view="categories"],body[data-app-view="more"]) .app-tab-head {padding-inline:6px}}
 @media(max-width:360px){.app-directory-search input {font-size:14px}.app-more-shortcuts button {padding-inline:11px}}
+
+/* Consistent studio artwork; product shelves retain the real catalog photography. */
+.app-stock-cover {display:block;aspect-ratio:1;background-image:url("assets/app/catalog-covers-20261203.webp");background-repeat:no-repeat;background-size:300% 300%;background-position:var(--cover-x,0%) var(--cover-y,0%);mix-blend-mode:multiply}
+.app-stock-cover[data-cover="selective"],.app-stock-cover[data-cover="home"],.app-stock-cover[data-cover="new"] {--cover-x:50%}
+.app-stock-cover[data-cover="lux"],.app-stock-cover[data-cover="gift"],.app-stock-cover[data-cover="sale"] {--cover-x:100%}
+.app-stock-cover[data-cover="body"],.app-stock-cover[data-cover="home"],.app-stock-cover[data-cover="gift"] {--cover-y:50%}
+.app-stock-cover[data-cover="car"],.app-stock-cover[data-cover="new"],.app-stock-cover[data-cover="sale"] {--cover-y:100%}
+.app-category-media {height:95px;align-items:center;padding:0}
+.app-category-media .app-stock-cover {width:100px;border-radius:20px;mask-image:radial-gradient(ellipse 68% 66% at 50% 53%,#000 55%,transparent 98%)}
+.app-directory-primary .app-category-media {height:110px;padding:0 10px 0 0}
+.app-directory-primary .app-category-media .app-stock-cover {width:100px}
+.app-directory-primary .app-category-card {background:#f1f2f5}
+.app-directory-collections .app-directory-pills {margin-top:12px}
+.app-home-discovery {padding:8px 0 4px;color:#17243a}
+.app-discovery-shelf {margin-top:21px}
+.app-shelf-heading {display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.app-shelf-heading h2 {margin:0;color:#17243a;font-size:clamp(22px,4.7vw,29px);font-weight:680;letter-spacing:-.03em}
+.app-shelf-actions a {padding:8px 0;white-space:nowrap;color:#0047bb;font-size:13px;font-weight:550;text-decoration:none}
+.app-shelf-track {display:flex;align-items:stretch;gap:9px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#dbe1ec transparent;padding:2px 2px 7px;overscroll-behavior-inline:contain}
+.app-shelf-track>* {scroll-snap-align:start}
+.app-shelf-product,.app-deals-entry {position:relative;display:flex;flex-direction:column;flex:0 0 157px;min-width:0;gap:0;padding:0;text-align:left;background:#fff;border:0;border-radius:20px;overflow:hidden;color:#17243a;font:inherit}
+.app-shelf-photo {position:relative;display:block;width:100%;height:126px;flex:none;border-radius:19px;background:#f0f1f4;overflow:hidden}
+.app-shelf-visual {position:absolute;inset:10px;display:grid;place-items:center;mix-blend-mode:multiply}
+.app-shelf-visual .photo-frame {height:100%;max-width:100%}
+.app-shelf-visual .product-photo {max-height:100%;width:100%;object-fit:contain}
+.app-shelf-product-copy {flex:1;display:grid;align-content:space-between;gap:5px;padding:9px 10px 10px;min-width:0}
+.app-shelf-product-copy strong {font-weight:650;font-size:14px;line-height:1.26;overflow-wrap:anywhere}
+.app-shelf-product-copy small {font-size:11px;line-height:1.28;color:#556174}
+.app-shelf-price {display:flex;align-items:baseline;flex-wrap:wrap;gap:3px;font-size:13px;font-weight:630;color:#17243a}
+.app-shelf-price .old-price {margin:0;font-size:11px}
+.app-shelf-photo :is(.sale-badge,.app-shelf-new) {margin:0;position:absolute;bottom:7px;left:8px;z-index:2;border-radius:999px;background:#0047bb;color:#fff;padding:4px 7px;font-size:10px;line-height:1.2}
+.app-shelf-feature {flex-basis:272px;flex-direction:row;align-items:center;background:linear-gradient(120deg,#edf2fb,#f9fafc);border-radius:24px;padding-right:3px;min-height:110px}
+.app-shelf-feature .app-shelf-photo {width:42%;height:100px;background:none;border-radius:0}
+.app-shelf-feature .app-shelf-visual {inset:9px 5px 13px}
+.app-shelf-feature .app-shelf-product-copy {padding:8px 7px 8px 8px}
+.app-shelf-feature .app-shelf-product-copy strong {font-size:16px}
+.app-shelf-feature .app-shelf-new {bottom:2px;left:9px}
+.app-collection-tile {display:flex;flex:0 0 95px;flex-direction:column;align-items:center;gap:5px;color:#17243a;font-size:12px;text-align:center;text-decoration:none;line-height:1.2}
+.app-collection-tile strong {font-weight:600;max-width:100%;overflow-wrap:anywhere}
+.app-collection-image {width:78px;height:78px;display:grid;place-items:center;border-radius:30px;background:#e8effb;overflow:hidden}
+.app-collection-image[data-look="sweet"] {background:#f1e7de}
+.app-collection-image[data-look="hits"] {background:#ece8f0}
+.app-collection-image[data-look="gift"] {background:#e5edf9}
+.app-collection-image :is(img,.app-stock-cover) {width:72px;height:72px;object-fit:contain;mix-blend-mode:multiply;mask-image:radial-gradient(ellipse 71% 71% at center,#000 63%,transparent 98%)}
+.app-collection-image img {width:63px;height:63px}
+.app-deals-entry {text-decoration:none;padding:7px 10px;justify-content:center;align-items:center;text-align:center;flex-basis:130px;background:#eaf0fb;color:#0047bb}
+.app-deals-entry strong {font-size:17px;font-weight:675}
+.app-deals-entry .app-stock-cover {width:108px;mask-image:radial-gradient(ellipse 71% 71% at center,#000 59%,transparent 97%)}
+.app-collection-back {min-height:40px;display:inline-flex;align-items:center;gap:5px;color:#0047bb;text-decoration:none;font-size:14px}
+.app-collection-back .app-icon {width:16px;height:16px}
+.app-collection-intro {margin:3px 0 15px;font-size:14px;color:#556174}
+.app-collection-products {grid-template-columns:repeat(2,minmax(0,1fr));padding-bottom:25px}
+@media(min-width:751px){.app-shelf-feature{flex-basis:310px}.app-collection-tile{flex-basis:112px}}
+@media(max-width:360px){.app-shelf-feature{flex-basis:235px}.app-shelf-product{flex-shrink:0}.app-shelf-heading h2{font-size:21px}}

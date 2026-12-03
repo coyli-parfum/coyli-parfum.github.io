@@ -34,7 +34,7 @@
   nav.className = 'app-nav'; nav.setAttribute('aria-label','Основная навигация');
   nav.innerHTML = [['home','Главная'],['catalog','Каталог'],['bag','Корзина'],['more','Ещё']].map(([id,title]) => `<button type="button" data-app-nav="${id}">${icon(id)}<span>${title}</span>${id==='bag'?'<span class="app-nav-badge" id="app-cart-count" hidden></span>':''}</button>`).join('');
   document.body.appendChild(nav);
-  const tabViews=new Set(['categories','cart','more']);
+  const tabViews=new Set(['categories','cart','more','collection-sweet','collection-hits']);
   const storefront=document.querySelector('main.wrap');
   const appView=document.createElement('main');appView.className='app-tab-view';appView.hidden=true;
   storefront.after(appView);
@@ -82,6 +82,7 @@
     const submenu=$('shop-submenu');
     submenu.hidden=home||!sub.length;
     submenu.innerHTML=sub.length?[root,...sub].map(c=>`<a href="#${categoryRoutes[c]}"${cat===c?' aria-current="page"':''}>${esc(c===root?'Все':label(c))}</a>`).join(''):'';
+    renderDiscovery(home);
     renderHomeShelves(home);
     syncNavigation();
   }
@@ -91,7 +92,6 @@
     if(!home){container.replaceChildren();return;}
     const winterScenes={'oil-perfume':'skaters','home':'snowman'};
     const shelves=[
-      {title:'новинки',route:'new',match:x=>x.isNew===true},
       {title:'хиты парфюмерии',route:'oil-perfume',match:x=>['Оригинал','Селектив','Люкс'].includes(x.cat)},
       {title:'хиты для тела',route:'body',match:x=>['Крем-баттер','Мисты'].includes(x.cat)},
       {title:'хиты для дома',route:'home',match:x=>homeCategories.has(x.cat)},
@@ -141,7 +141,7 @@
       appView.dataset.view=screen;appView.hidden=false;document.body.dataset.appView=screen;
       panel.className='app-tab-panel';panel.removeAttribute('role');panel.removeAttribute('aria-modal');panel.removeAttribute('aria-labelledby');panel.tabIndex=-1;
       panel.innerHTML=`<div class="app-tab-head"><h1 id="app-sheet-title">${esc(title)}</h1>${screen==='cart'&&cart.length?`<span class="app-tab-count" aria-label="Позиций в корзине">${cart.length}</span>`:''}</div><div class="app-tab-body">${body}</div>${footer?`<div class="app-tab-footer">${footer}</div>`:''}`;
-      if(!keep||!wasTab){window.scrollTo(0,0);panel.focus({preventScroll:true});}
+      if(!keep||!wasTab){window.scrollTo({top:0,behavior:screen==='categories'||screen.startsWith('collection-')?'instant':'auto'});panel.focus({preventScroll:true});}
     }else{
       closeTabView();lock();panel.className='panel app-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','app-sheet-title');panel.tabIndex=-1;
       panel.innerHTML=head(title,back)+`<div class="app-sheet-body">${body}</div>`+(footer?`<div class="app-sticky-action">${footer}</div>`:'');
@@ -159,23 +159,69 @@
     if(/^#(?:product-\d+|cart|checkout|review|categories|more|request|request-review)$/.test(location.hash))history.replaceState(null,'',location.pathname+location.search+(target||''));
     syncPage();if(restoreFocus?.isConnected&&!restoreFocus.closest('#panel'))restoreFocus.focus({preventScroll:true});
   };
+  const catalogCovers={'Оригинал':'originals','Селектив':'selective','Люкс':'lux','Для тела':'body','Для дома':'home','Подарочные карты':'gift','Автопарфюм':'car','Новинки':'new','Скидки':'sale'};
+  const cover=(name)=>`<span class="app-stock-cover" data-cover="${name}" aria-hidden="true"></span>`;
+  const fragranceType=x=>['Оригинал','Селектив','Люкс'].includes(x.cat);
+  const shelfAvailable=x=>isStorefrontProduct(x)&&!(x.cat==='Оригинал'&&x.availability?.status==='out_of_stock');
+  const sweetIds=[138,227,258,134,144];
+  function collectionItems(which){
+    const stock=p.filter(x=>shelfAvailable(x)&&fragranceType(x));
+    if(which==='collection-sweet')return sweetIds.map(id=>stock.find(x=>x.id===id)).filter(Boolean);
+    return stock.filter(x=>popularity.has(x.id)).sort(byPopularity).filter((x,i,all)=>all.findIndex(y=>y.name===x.name)===i).slice(0,12);
+  }
+  const collectionTitles={'collection-sweet':'Сладкие ароматы','collection-hits':'Хиты COYLI'};
+  function collectionStrip(){
+    const items=[
+      ['collection-sweet','Сладкие ароматы','sweet',138],
+      ['collection-hits','Хиты COYLI','hits',127],
+      ['originals','Оригиналы на распив','originals'],
+      ['gift-cards','Подарочные карты','gift']
+    ];
+    return items.map(([route,title,look,id])=>{
+      const actual=(id&&p.find(x=>x.id===id&&shelfAvailable(x))?.image)||null;
+      return `<a href="#${route}" class="app-collection-tile"><span class="app-collection-image" data-look="${look}">${actual?`<img src="${esc(actual)}" alt="" width="90" height="90" loading="lazy">`:cover(look==='sweet'?'selective':look==='hits'?'lux':look)}</span><strong>${title}</strong></a>`;
+    }).join('');
+  }
+  function shelfShell(title,body,more=''){
+    const sectionLabel=esc(title);
+    return `<section class="app-discovery-shelf" aria-label="${sectionLabel}"><div class="app-shelf-heading"><h2>${sectionLabel}</h2><div class="app-shelf-actions">${more}</div></div><div class="app-shelf-track" tabindex="0" role="group" aria-label="${sectionLabel}, листать вправо и влево">${body}</div></section>`;
+  }
+  function shelfProduct(x,hero=false){
+    const desc=x.cat==='Оригинал'?'Распив в «Ньютоне»':x.kind==='perfume'?x.cat+' · масляный концентрат':label(x.cat);
+    const prefix=x.kind==='perfume'||x.volumes.length>1?'от ':'';
+    return `<button type="button" class="app-shelf-product${hero?' app-shelf-feature':''}" data-shelf-product="${x.id}"><span class="app-shelf-photo"><span class="app-shelf-visual">${productPhoto(x)}</span>${hero?'<span class="app-shelf-new">Новинка</span>':saleBadge(x)}</span><span class="app-shelf-product-copy"><strong>${esc(x.name)}</strong><small>${esc(desc)}</small><span class="app-shelf-price">${priceMarkup(x,basePrice(x),prefix)}</span></span></button>`;
+  }
+  const discovery=$('home-discovery');
+  let discoveryKey='';
+  function renderDiscovery(home){
+    if(!discovery)return;
+    discovery.hidden=!home;
+    if(!home)return;
+    const available=p.filter(shelfAvailable);
+    const fresh=available.filter(x=>x.isNew===true&&fragranceType(x)).sort((a,b)=>a.id-b.id).slice(0,8);
+    const deals=available.filter(x=>fragranceType(x)&&isDiscountedPerfume(x)&&price(x)<basePrice(x)).sort(byPopularity).slice(0,14);
+    const key=JSON.stringify([fresh.concat(deals).map(x=>[x.id,price(x)]),catalogLoaded,CoyliSale.active()]);
+    if(key===discoveryKey)return;
+    discoveryKey=key;
+    discovery.innerHTML=(fresh.length?shelfShell('Новинки',fresh.map(x=>shelfProduct(x,true)).join(''),'<a href="#new">Все новинки ›</a>'):'')+
+      shelfShell('Подборки',collectionStrip())+
+      (deals.length?shelfShell('Выгодная полка',`<a class="app-deals-entry" href="#sale"><strong>Все скидки</strong>${cover('sale')}</a>`+deals.map(x=>shelfProduct(x)).join(''),'<a href="#sale">Все скидки ›</a>'):'');
+  }
+  function showCollection(which,keep=false){
+    routeSheet(which);
+    const name=collectionTitles[which],items=collectionItems(which);
+    sheet(name,`<a class="app-collection-back" href="#categories">${icon('back')} Каталог</a><p class="app-collection-intro">${which==='collection-sweet'?'Ваниль, шоколад, тёплые специи и сочные фрукты.':'Ароматы, которые чаще выбирали в наших бутиках.'}</p>${items.length?`<div class="grid app-collection-products">${items.map(productCard).join('')}</div>`:'<p class="app-collection-intro">Загружаем ароматы…</p>'}`,'',null,keep);
+  }
+  discovery?.addEventListener('click',e=>{const b=e.target.closest('[data-shelf-product]');if(b)openProduct(Number(b.dataset.shelfProduct));});
   function showCategories(){
     routeSheet('categories');
-    const images={
-      'Оригинал':['assets/originals/57246.jpg','assets/originals/62615.jpg'],
-      'Селектив':['assets/bottles/coyli-20ml.webp'],
-      'Люкс':['assets/bottles/coyli-10ml.webp'],
-      'Для тела':['assets/butters/papaya-75-white-top-20261118.webp','assets/bottles/combo-mist.webp'],
-      'Для дома':['assets/bottles/combo-candle.webp','assets/bottles/combo-diffuser.webp'],
-      'Подарочные карты':['assets/gifts/electronic/winter-skate.webp'],
-      'Автопарфюм':['assets/bottles/combo-car.webp']
-    };
-    const card=(id,name,detail='')=>`<button type="button" class="app-category-card" data-app-category="${esc(id)}"><span class="app-category-caption"><strong>${esc(name)}</strong>${detail?`<small>${esc(detail)}</small>`:''}</span><span class="app-category-media${images[id].length===2?' app-category-pair':''}" aria-hidden="true">${images[id].map(path=>`<img src="${esc(path)}" alt="" width="90" height="90" decoding="async">`).join('')}</span></button>`;
+    const card=(id,name,detail='')=>`<button type="button" class="app-category-card" data-app-category="${esc(id)}"><span class="app-category-caption"><strong>${esc(name)}</strong>${detail?`<small>${esc(detail)}</small>`:''}</span><span class="app-category-media" aria-hidden="true">${cover(catalogCovers[id])}</span></button>`;
     sheet('Каталог',`<form class="app-directory-search" role="search"><label for="app-directory-query" class="app-sr">Аромат, бренд или нота</label>${icon('search')}<input type="search" id="app-directory-query" enterkeyhint="search" placeholder="Аромат, бренд или нота" required><button type="submit">Найти</button></form>
       <div class="app-directory-primary">${card('Оригинал','Оригиналы','Распив в «Ньютоне»')}</div>
       <section aria-labelledby="app-oil-title"><h2 class="app-tab-subtitle" id="app-oil-title">Масляные концентраты</h2><div class="app-directory-grid app-oil-directory">${card('Селектив','Селектив')}${card('Люкс','Люкс')}</div></section>
       <section aria-labelledby="app-other-title"><h2 class="app-tab-subtitle" id="app-other-title">Другие разделы</h2><div class="app-directory-grid">${card('Для тела','Для тела')}${card('Для дома','Для дома')}${card('Подарочные карты','Сертификаты')}${card('Автопарфюм','Для авто')}</div></section>
-      <section class="app-directory-collections" aria-labelledby="app-collection-title"><h2 class="app-tab-subtitle" id="app-collection-title">Подборки</h2><div class="app-directory-pills">${catalogCollections.map(c=>`<button type="button" data-app-category="${esc(c)}">${esc(c)}</button>`).join('')}</div></section>`);
+      <section aria-labelledby="app-featured-title"><h2 class="app-tab-subtitle" id="app-featured-title">Новинки и скидки</h2><div class="app-directory-grid">${card('Новинки','Новинки')}${card('Скидки','Скидки')}</div></section>
+      <section class="app-directory-collections" aria-labelledby="app-collection-title"><h2 class="app-tab-subtitle" id="app-collection-title">Подборки</h2><div class="app-shelf-track" tabindex="0" role="group" aria-label="Подборки, листать вправо и влево">${collectionStrip()}</div><div class="app-directory-pills"><button type="button" data-app-category="Осенняя коллекция">Осенняя коллекция</button></div></section>`);
     $('panel').querySelectorAll('[data-app-category]').forEach(b=>b.onclick=()=>selectCategory(b.dataset.appCategory));
     $('panel').querySelector('form').onsubmit=e=>{e.preventDefault();const q=$('app-directory-query').value.trim();if(!q)return;selectCategory('Все товары');$('search').value=q;$('search').dispatchEvent(new Event('input',{bubbles:true}));};
   }
@@ -206,9 +252,11 @@
     if(!isStorefrontProduct(item))return;
     if(requested!==item&&!push)history.replaceState(history.state,'','#product-'+item.id);
     id=item.id;
+    const openedFromCollection=Object.hasOwn(collectionTitles,screen);
+    if(openedFromCollection)modalReturnHash=location.hash;
     if(!screen)modalReturnHash=/^#product-/.test(location.hash)?(document.body.classList.contains('app-home')?'#start':'#'+categoryRoutes[cat]):location.hash;
     current=item;format='spray';vol=defaultVolume(item);
-    if(push&&location.hash!=='#product-'+id)history.pushState({appOverlay:true,returnHash:modalReturnHash},'','#product-'+id);
+    if(push&&location.hash!=='#product-'+id)history.pushState({appOverlay:true,returnHash:modalReturnHash,fromTab:openedFromCollection},'','#product-'+id);
     screen='product';drawProduct();
   };
   function fragranceNotes(x){
@@ -376,6 +424,7 @@
     if(hash==='#cart'){showCart();return;}
     if(hash==='#categories'){showCategories();return;}
     if(hash==='#more'){showMore();return;}
+    if(Object.hasOwn(collectionTitles,hash.slice(1))){showCollection(hash.slice(1));return;}
     if(hash==='#checkout'||hash==='#review'){showCheckout();return;}
     if(hash==='#request'||hash==='#request-review'){showRequest();return;}
     if(/^#product-\d+$/.test(hash)){openProduct(Number(hash.slice(9)),false);return;}
