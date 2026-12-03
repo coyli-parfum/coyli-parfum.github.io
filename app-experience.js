@@ -161,22 +161,33 @@
   };
   function showCategories(){
     routeSheet('categories');
-    const card=(id,name,symbol,detail='')=>`<button type="button" class="app-category-card" data-app-category="${esc(id)}">${icon(symbol)}<span><strong>${esc(name)}</strong>${detail?`<small>${esc(detail)}</small>`:''}</span>${id==='Оригинал'?icon('next'):''}</button>`;
+    const images={
+      'Оригинал':['assets/originals/57246.jpg','assets/originals/62615.jpg'],
+      'Селектив':['assets/bottles/coyli-20ml.webp'],
+      'Люкс':['assets/bottles/coyli-10ml.webp'],
+      'Для тела':['assets/butters/papaya-75-white-top-20261118.webp','assets/bottles/combo-mist.webp'],
+      'Для дома':['assets/bottles/combo-candle.webp','assets/bottles/combo-diffuser.webp'],
+      'Подарочные карты':['assets/gifts/electronic/winter-skate.webp'],
+      'Автопарфюм':['assets/bottles/combo-car.webp']
+    };
+    const card=(id,name,detail='')=>`<button type="button" class="app-category-card" data-app-category="${esc(id)}"><span class="app-category-caption"><strong>${esc(name)}</strong>${detail?`<small>${esc(detail)}</small>`:''}</span><span class="app-category-media${images[id].length===2?' app-category-pair':''}" aria-hidden="true">${images[id].map(path=>`<img src="${esc(path)}" alt="" width="90" height="90" decoding="async">`).join('')}</span></button>`;
     sheet('Каталог',`<form class="app-directory-search" role="search"><label for="app-directory-query" class="app-sr">Аромат, бренд или нота</label>${icon('search')}<input type="search" id="app-directory-query" enterkeyhint="search" placeholder="Аромат, бренд или нота" required><button type="submit">Найти</button></form>
-      <div class="app-directory-primary">${card('Оригинал','Оригиналы','bottle','Распив в «Ньютоне»')}</div>
-      <section aria-labelledby="app-oil-title"><h2 class="app-tab-subtitle" id="app-oil-title">Масляные концентраты</h2><div class="app-directory-grid">${card('Селектив','Селектив','bottle')}${card('Люкс','Люкс','bottle')}</div></section>
-      <section aria-labelledby="app-other-title"><h2 class="app-tab-subtitle" id="app-other-title">Другие разделы</h2><div class="app-directory-grid">${card('Для тела','Для тела','spark')}${card('Для дома','Для дома','home')}${card('Подарочные карты','Сертификаты','gift')}${card('Автопарфюм','Для авто','car')}</div></section>
-      <section aria-labelledby="app-collection-title"><h2 class="app-tab-subtitle" id="app-collection-title">Подборки</h2><div class="app-directory-pills">${catalogCollections.map(c=>`<button type="button" data-app-category="${esc(c)}">${esc(c)}</button>`).join('')}</div></section>`);
+      <div class="app-directory-primary">${card('Оригинал','Оригиналы','Распив в «Ньютоне»')}</div>
+      <section aria-labelledby="app-oil-title"><h2 class="app-tab-subtitle" id="app-oil-title">Масляные концентраты</h2><div class="app-directory-grid app-oil-directory">${card('Селектив','Селектив')}${card('Люкс','Люкс')}</div></section>
+      <section aria-labelledby="app-other-title"><h2 class="app-tab-subtitle" id="app-other-title">Другие разделы</h2><div class="app-directory-grid">${card('Для тела','Для тела')}${card('Для дома','Для дома')}${card('Подарочные карты','Сертификаты')}${card('Автопарфюм','Для авто')}</div></section>
+      <section class="app-directory-collections" aria-labelledby="app-collection-title"><h2 class="app-tab-subtitle" id="app-collection-title">Подборки</h2><div class="app-directory-pills">${catalogCollections.map(c=>`<button type="button" data-app-category="${esc(c)}">${esc(c)}</button>`).join('')}</div></section>`);
     $('panel').querySelectorAll('[data-app-category]').forEach(b=>b.onclick=()=>selectCategory(b.dataset.appCategory));
     $('panel').querySelector('form').onsubmit=e=>{e.preventDefault();const q=$('app-directory-query').value.trim();if(!q)return;selectCategory('Все товары');$('search').value=q;$('search').dispatchEvent(new Event('input',{bubbles:true}));};
   }
   function showMore(){
     routeSheet('more');
-    const info=[['loyalty','Бонусная программа','Карта COYLI и бонусы','spark'],['stores','Наши бутики','Три адреса в Красноярске','pin'],['delivery','Доставка','По городу и России','bag'],['contact','Связаться с нами','Поможем с выбором','chat'],['about','О бренде','Знакомство с COYLI','home']];
+    const shortcuts=[['loyalty','Бонусная программа','Карта COYLI','spark'],['stores','Наши бутики','Три адреса','pin']];
     const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-    sheet('Ещё',`<a class="app-purchases-card" href="https://app.coyli.ru/purchases.html">${icon('user')}<span><strong>Мои покупки</strong><small>По личной ссылке от продавца</small></span>${icon('next')}</a>
-      <h2 class="app-tab-subtitle">Покупателям</h2><div class="app-more-rows">${info.map(([id,title,sub,symbol])=>`<button type="button" data-app-info="${id}">${icon(symbol)}<span><strong>${title}</strong><small>${sub}</small></span>${icon('next')}</button>`).join('')}</div>
-      ${installed?'':`<details class="app-more-install"><summary>Добавить COYLI на экран телефона</summary><p>${/iPad|iPhone|iPod/.test(navigator.userAgent)?'Откройте сайт в Safari → «Поделиться» → «На экран Домой».':'Выберите «Установить приложение» или «Добавить на главный экран» в меню браузера.'}</p>${installPrompt?'<button type="button" id="app-install" class="app-secondary-action">Установить COYLI</button>':''}</details>`}`);
+    sheet('Ещё',`<div class="app-more-shortcuts">${shortcuts.map(([id,title,sub,symbol])=>`<button type="button" data-app-info="${id}">${icon(symbol)}<strong>${title}</strong><small>${sub}</small></button>`).join('')}</div>
+      <section class="app-more-section" aria-labelledby="app-more-history"><h2 class="app-tab-subtitle" id="app-more-history">История покупок</h2><a class="app-purchases-card" href="https://app.coyli.ru/purchases.html"><span class="app-purchases-mark">${icon('bag')}</span><span><strong>Мои покупки</strong><small>По личной ссылке от продавца</small></span>${icon('next')}</a></section>
+      <section class="app-more-section" aria-labelledby="app-more-contact"><h2 class="app-tab-subtitle" id="app-more-contact">Связаться с нами</h2><div class="app-more-pills"><button type="button" data-app-info="contact">${icon('chat')} Написать нам</button></div></section>
+      <section class="app-more-section" aria-labelledby="app-more-useful"><h2 class="app-tab-subtitle" id="app-more-useful">Полезное</h2><div class="app-more-pills"><button type="button" data-app-info="delivery">Доставка</button><button type="button" data-app-info="about">О бренде</button></div>
+      ${installed?'':`<details class="app-more-install"><summary>Добавить COYLI на экран телефона</summary><p>${/iPad|iPhone|iPod/.test(navigator.userAgent)?'Откройте сайт в Safari → «Поделиться» → «На экран Домой».':'Выберите «Установить приложение» или «Добавить на главный экран» в меню браузера.'}</p>${installPrompt?'<button type="button" id="app-install" class="app-secondary-action">Установить COYLI</button>':''}</details>`}</section>`);
     $('panel').querySelectorAll('[data-app-info]').forEach(b=>b.onclick=()=>{if(b.dataset.appInfo==='contact'){beginRequest(null,'advice');return;}document.querySelector(`[data-info="${b.dataset.appInfo}"]`).click();});
     if($('app-install'))$('app-install').onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;showMore();}};
   }

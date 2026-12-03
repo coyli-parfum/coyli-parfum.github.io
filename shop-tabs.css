@@ -117,3 +117,49 @@ body[data-app-view="cart"] #app-checkout,body[data-app-view="cart"] .app-tab-con
 @media(max-width:750px){body[data-app-view="cart"] .app-tab-view {padding:calc(18px + env(safe-area-inset-top,0px)) 12px 0}body[data-app-view="cart"] .app-tab-head{padding-inline:6px}}
 @media(max-width:360px){.app-cart-fulfilment,.app-cart-items,.app-cart-bonuses{padding-inline:13px}.app-tab-panel .app-cart-items .app-cart-row{grid-template-columns:60px minmax(0,1fr);gap:10px}.app-tab-panel .app-cart-items .app-cart-thumb{width:60px;height:60px}}
 @media(prefers-reduced-motion:reduce){.app-cart-switch,.app-cart-switch::after{transition:none}}
+
+/* Photo-first category cards and rounded service shortcuts. */
+body[data-app-view="categories"],body[data-app-view="more"] {--directory-tile:#f3f3f5;--directory-radius:24px;background:#fff}
+:is(body[data-app-view="categories"],body[data-app-view="more"]) .app-tab-head {margin-bottom:15px}
+:is(body[data-app-view="categories"],body[data-app-view="more"]) .app-tab-head h1 {font-size:clamp(27px,6.6vw,36px);font-weight:680}
+:is(body[data-app-view="categories"],body[data-app-view="more"]) .app-tab-subtitle {font-size:clamp(19px,4.6vw,22px);font-weight:675;margin:20px 0 9px}
+.app-directory-search {background:var(--directory-tile);border-radius:999px;margin-bottom:12px}
+.app-directory-search button {padding-inline:7px}
+.app-directory-primary .app-category-card,.app-directory-grid .app-category-card {position:relative;display:grid;align-content:stretch;align-items:stretch;justify-items:stretch;gap:0;overflow:hidden;padding:0;border-radius:var(--directory-radius);background:var(--directory-tile);min-height:0}
+.app-directory-grid {gap:8px}
+.app-directory-grid .app-category-card {grid-template-rows:auto 1fr;min-height:121px}
+.app-directory-primary .app-category-card {display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;min-height:94px;background:#edf3fc}
+.app-category-caption {position:relative;z-index:1;display:block;padding:11px 12px 0}
+.app-directory-primary .app-category-caption {padding:10px 0 10px 15px}
+.app-category-card strong {font-weight:670;font-size:15px;line-height:1.2}
+.app-directory-primary .app-category-card strong {font-size:20px}
+.app-category-card small {font-size:12px;margin-top:3px}
+.app-category-media {display:flex;justify-content:center;align-items:flex-end;min-width:0;height:82px;padding:2px 6px 6px}
+.app-category-media img:first-child,.app-category-media img:last-child {width:auto;max-width:88%;height:100%;object-fit:contain;mix-blend-mode:multiply;flex:none}
+.app-directory-primary .app-category-media {height:91px;padding:6px 8px;align-items:center}
+.app-category-pair img:first-child,.app-category-pair img:last-child {max-width:50%}
+.app-category-pair img:first-child {margin-right:-4px}
+.app-category-pair img:last-child {margin-left:-4px}
+.app-directory-primary .app-category-pair img:first-child {height:84%;transform:rotate(-8deg)}
+.app-directory-primary .app-category-pair img:last-child {height:90%;transform:rotate(8deg)}
+.app-oil-directory .app-category-media img {height:91%;transform:rotate(11deg)}
+.app-oil-directory .app-category-card:nth-child(2) .app-category-media img {transform:rotate(-10deg)}
+.app-category-card[data-app-category="Подарочные карты"] .app-category-media img {height:78%;margin-bottom:6px;border-radius:6px;transform:rotate(-8deg);filter:drop-shadow(0 3px 4px #17243a2e);mix-blend-mode:normal}
+.app-directory-pills button,.app-more-pills button {border:0;border-radius:999px;background:var(--directory-tile);color:var(--coyli-ink);font:inherit;font-size:14px;min-height:44px;padding:7px 13px}
+.app-directory-collections {padding-bottom:18px}
+.app-more-shortcuts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.app-more-shortcuts button {display:grid;justify-items:start;gap:4px;padding:13px 15px;min-height:103px;text-align:left;border:0;border-radius:var(--directory-radius);background:var(--directory-tile);color:var(--coyli-ink);font:inherit}
+.app-more-shortcuts .app-icon,.app-more-pills .app-icon {color:var(--app-blue);width:20px;height:20px;flex:none;margin-bottom:3px}
+.app-more-shortcuts strong,.app-purchases-card strong {font-size:15px;font-weight:650;line-height:1.2}
+.app-more-shortcuts small,.app-purchases-card small {font-size:12px;color:var(--coyli-muted)}
+.app-more-section {margin-top:22px}
+.app-purchases-card {min-height:76px;padding:12px 13px;border-radius:var(--directory-radius);background:var(--directory-tile)}
+.app-purchases-mark {display:grid;place-items:center;flex:none;width:43px;height:43px;border-radius:15px;background:#e8effb}
+.app-more-pills {display:flex;flex-wrap:wrap;gap:7px}
+.app-more-pills button {display:inline-flex;align-items:center;gap:6px}
+.app-more-pills .app-icon {margin:0;width:17px}
+.app-more-install {margin:14px 0 16px}
+.app-more-install summary {border-radius:999px;background:var(--directory-tile);width:fit-content;padding:12px 13px;font-size:13px}
+.app-more-install p {padding:8px 8px 0}
+@media(max-width:750px){:is(body[data-app-view="categories"],body[data-app-view="more"]) .app-tab-view {padding:calc(18px + env(safe-area-inset-top,0px)) 12px 0}:is(body[data-app-view="categories"],body[data-app-view="more"]) .app-tab-head {padding-inline:6px}}
+@media(max-width:360px){.app-directory-search input {font-size:14px}.app-more-shortcuts button {padding-inline:11px}}
