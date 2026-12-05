@@ -26,7 +26,7 @@ body:not(.app-home){--shop-paper:#fff;color:var(--coyli-ink)}
 .app-directory-pills{display:flex;flex-wrap:wrap;gap:7px}
 .app-directory-pills button{min-height:42px;padding:5px 12px;border:0;border-radius:14px;background:var(--coyli-surface);color:var(--coyli-muted);font-size:13px}
 .app-purchases-card{display:flex;align-items:center;gap:12px;padding:17px;border-radius:var(--coyli-r);background:var(--coyli-surface);min-height:71px;color:var(--coyli-ink);text-decoration:none}
-.app-purchases-card .app-icon:last-child,.app-more-rows .app-icon:last-child{width:15px;margin-left:auto}
+.app-purchases-card > .app-icon:last-child,.app-more-rows .app-icon:last-child{width:15px;margin-left:auto}
 .app-more-rows button{display:flex;width:100%;align-items:center;gap:12px;padding:13px 10px;border:0;border-bottom:1px solid var(--coyli-line);background:#fff;text-align:left;color:var(--coyli-ink);min-height:57px}
 .app-more-install{margin:23px 4px 0;font-size:14px;color:var(--coyli-muted)}
 .app-more-install summary{cursor:pointer;min-height:44px;display:list-item;padding:9px 0}
