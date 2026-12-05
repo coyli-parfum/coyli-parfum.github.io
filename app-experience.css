@@ -23,7 +23,7 @@ body{color:var(--app-ink);-webkit-tap-highlight-color:transparent}button,input,t
   --coyli-card-button: 44px;
   --coyli-selected: #eff4ff;
 }
-:is(#grid, #bestsellers-track, #home-shelves .bestsellers-track) {
+:is(#grid, #bestsellers-track, :is(#home-shelves,#home-discovery) .bestsellers-track) {
   gap: 16px;
   align-items: stretch;
 }
@@ -31,11 +31,11 @@ body{color:var(--app-ink);-webkit-tap-highlight-color:transparent}button,input,t
   margin-right: 0;
   padding: 0 0 12px;
 }
-:is(#bestsellers-track, #home-shelves .bestsellers-track) > .item {
+:is(#bestsellers-track, :is(#home-shelves,#home-discovery) .bestsellers-track) > .item {
   flex: 0 0 calc((100% - 48px) / 4);
   width: auto;
 }
-:is(#grid, #bestsellers-track, #home-shelves .bestsellers-track) > .item {
+:is(#grid, #bestsellers-track, :is(#home-shelves,#home-discovery) .bestsellers-track) > .item {
   box-sizing: border-box;
   position: relative;
   display: flex;
@@ -49,11 +49,11 @@ body{color:var(--app-ink);-webkit-tap-highlight-color:transparent}button,input,t
   box-shadow: none;
   overflow: hidden;
 }
-:is(#grid, #bestsellers-track, #home-shelves .bestsellers-track) > .item:focus-within {
+:is(#grid, #bestsellers-track, :is(#home-shelves,#home-discovery) .bestsellers-track) > .item:focus-within {
   outline: 2px solid var(--app-blue);
   outline-offset: 2px;
 }
-:is(#grid, #bestsellers-track, #home-shelves .bestsellers-track) .item .visual {
+:is(#grid, #bestsellers-track, :is(#home-shelves,#home-discovery) .bestsellers-track) .item .visual {
   position: relative;
   display: block;
   width: 100%;
@@ -68,7 +68,7 @@ body{color:var(--app-ink);-webkit-tap-highlight-color:transparent}button,input,t
   overflow: hidden;
   flex-shrink: 0;
 }
-:is(#grid, #bestsellers-track, #home-shelves .bestsellers-track) .product-label-row {
+:is(#grid, #bestsellers-track, :is(#home-shelves,#home-discovery) .bestsellers-track) .product-label-row {
   position: absolute;
   inset: 0 0 auto;
   z-index: 1;
@@ -81,7 +81,7 @@ body{color:var(--app-ink);-webkit-tap-highlight-color:transparent}button,input,t
   min-height: 18px;
   margin: 0;
 }
-:is(#grid, #bestsellers-track, #home-shelves .bestsellers-track) .item :is(.hit-badge, .sale-badge) {
+:is(#grid, #bestsellers-track, :is(#home-shelves,#home-discovery) .bestsellers-track) .item :is(.hit-badge, .sale-badge) {
   position: static;
   display: inline-flex;
   align-items: center;
@@ -100,11 +100,11 @@ body{color:var(--app-ink);-webkit-tap-highlight-color:transparent}button,input,t
   line-height: 1.2;
   white-space: nowrap;
 }
-:is(#grid, #bestsellers-track, #home-shelves .bestsellers-track) .item .sale-badge {
+:is(#grid, #bestsellers-track, :is(#home-shelves,#home-discovery) .bestsellers-track) .item .sale-badge {
   background: var(--app-blue);
   color: #fff;
 }
-:is(#grid, #bestsellers-track, #home-shelves .bestsellers-track) .product-image-area {
+:is(#grid, #bestsellers-track, :is(#home-shelves,#home-discovery) .bestsellers-track) .product-image-area {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -118,19 +118,19 @@ body{color:var(--app-ink);-webkit-tap-highlight-color:transparent}button,input,t
   background: #fff;
   overflow: hidden;
 }
-:is(#grid, #bestsellers-track, #home-shelves .bestsellers-track) :is(.product-photo, .photo-frame) {
+:is(#grid, #bestsellers-track, :is(#home-shelves,#home-discovery) .bestsellers-track) :is(.product-photo, .photo-frame) {
   background: #fff;
   border: 0;
   border-radius: 0;
   box-shadow: none;
 }
-:is(#grid, #bestsellers-track, #home-shelves .bestsellers-track) .product-image-area > .product-photo {
+:is(#grid, #bestsellers-track, :is(#home-shelves,#home-discovery) .bestsellers-track) .product-image-area > .product-photo {
   width: 100%;
   height: 100%;
   object-fit: contain;
   object-position: center;
 }
-:is(#grid, #bestsellers-track, #home-shelves .bestsellers-track) .item .name {
+:is(#grid, #bestsellers-track, :is(#home-shelves,#home-discovery) .bestsellers-track) .item .name {
   min-height: 2.9em;
   margin: 0 0 6px;
   color: var(--app-ink);
@@ -139,7 +139,7 @@ body{color:var(--app-ink);-webkit-tap-highlight-color:transparent}button,input,t
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
-:is(#grid, #bestsellers-track, #home-shelves .bestsellers-track) .item .meta {
+:is(#grid, #bestsellers-track, :is(#home-shelves,#home-discovery) .bestsellers-track) .item .meta {
   flex: 0 0 auto;
   min-height: 3em;
   margin: 0 0 12px;
@@ -147,31 +147,31 @@ body{color:var(--app-ink);-webkit-tap-highlight-color:transparent}button,input,t
   font-size: var(--coyli-card-meta);
   line-height: 1.5;
 }
-:is(#grid, #bestsellers-track, #home-shelves .bestsellers-track) .item .availability {
+:is(#grid, #bestsellers-track, :is(#home-shelves,#home-discovery) .bestsellers-track) .item .availability {
   min-height: 0;
   margin: 0 0 12px;
   color: var(--app-muted);
   font-size: var(--coyli-card-meta);
   line-height: 1.5;
 }
-:is(#grid, #bestsellers-track, #home-shelves .bestsellers-track) .item .bottom {
+:is(#grid, #bestsellers-track, :is(#home-shelves,#home-discovery) .bestsellers-track) .item .bottom {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   margin-top: auto;
 }
-:is(#grid, #bestsellers-track, #home-shelves .bestsellers-track) .item .price {
+:is(#grid, #bestsellers-track, :is(#home-shelves,#home-discovery) .bestsellers-track) .item .price {
   min-width: 0;
   font-size: var(--coyli-card-price);
   font-weight: 500;
   line-height: 1.5;
 }
-:is(#grid, #bestsellers-track, #home-shelves .bestsellers-track) .item .old-price {
+:is(#grid, #bestsellers-track, :is(#home-shelves,#home-discovery) .bestsellers-track) .item .old-price {
   font-size: var(--coyli-card-meta);
   font-weight: 400;
 }
-:is(#grid, #bestsellers-track, #home-shelves .bestsellers-track) .item .plus {
+:is(#grid, #bestsellers-track, :is(#home-shelves,#home-discovery) .bestsellers-track) .item .plus {
   position: relative;
   z-index: 2;
   display: inline-flex;
@@ -253,9 +253,9 @@ body .coyli-info-panel {
     --coyli-card-price: 13px;
     --coyli-card-button: 40px;
   }
-  :is(#grid, #bestsellers-track, #home-shelves .bestsellers-track) { gap: 12px; }
-  :is(#bestsellers-track, #home-shelves .bestsellers-track) > .item { flex-basis: calc((100% - 12px) / 2); }
-  :is(#grid, #bestsellers-track, #home-shelves .bestsellers-track) .item :is(.hit-badge, .sale-badge) { font-size: 9px; }
+  :is(#grid, #bestsellers-track, :is(#home-shelves,#home-discovery) .bestsellers-track) { gap: 12px; }
+  :is(#bestsellers-track, :is(#home-shelves,#home-discovery) .bestsellers-track) > .item { flex-basis: calc((100% - 12px) / 2); }
+  :is(#grid, #bestsellers-track, :is(#home-shelves,#home-discovery) .bestsellers-track) .item :is(.hit-badge, .sale-badge) { font-size: 9px; }
   #panel.app-panel { border-radius: var(--coyli-sheet-radius) var(--coyli-sheet-radius) 0 0; }
   body .app-nav button { border-radius: var(--coyli-control-radius); }
 }
@@ -369,12 +369,12 @@ body .bestsellers { margin:25px 0 32px; }
 body .bestsellers-heading { align-items:center; margin:0 0 11px; }
 body .bestsellers-heading h2, body .coyli-catalog-heading h2 { font-weight:400; color:var(--shop-ink); letter-spacing:-.04em; font-size:clamp(23px,3vw,36px); }
 .bestsellers-heading :is(a,button) { display:inline-flex; align-items:center; gap:5px; min-height:44px; text-decoration:none; font:inherit; font-size:14px; color:#38597a; }
-:is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) > .item { border:0; border-radius:23px; }
-:is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .item .plus { background:transparent; color:#617384; min-width:30px; width:30px; flex-basis:30px; }
-:is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .item .plus svg { width:17px; height:17px; }
-:is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .item .meta { min-height:0; color:#586675; margin-bottom:5px; }
-:is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .item .name { font-weight:400; line-height:1.24; min-height:0; margin-bottom:5px; }
-:is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .item .visual { margin:0 0 9px; }
+:is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) > .item { border:0; border-radius:23px; }
+:is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) .item .plus { background:transparent; color:#617384; min-width:30px; width:30px; flex-basis:30px; }
+:is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) .item .plus svg { width:17px; height:17px; }
+:is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) .item .meta { min-height:0; color:#586675; margin-bottom:5px; }
+:is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) .item .name { font-weight:400; line-height:1.24; min-height:0; margin-bottom:5px; }
+:is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) .item .visual { margin:0 0 9px; }
 body .coyli-catalog-heading .coyli-kicker { display:none; }
 #app-catalog-context { color:#50606e; font-size:14px; line-height:1.5; margin:0 0 14px; }
 body .coyli-home-links button { background:transparent; }
@@ -397,20 +397,15 @@ body .coyli-home-links button { background:transparent; }
   body .bestsellers { margin:14px 0 24px; }
   .app-home .bestsellers-heading h2 { font-size:23px; }
   body .bestsellers-track { gap:8px; scrollbar-width:none; }
-  :is(#bestsellers-track,#home-shelves .bestsellers-track) { margin-right:-16px; padding-right:16px; }
-  :is(#bestsellers-track,#home-shelves .bestsellers-track) > .item { flex:0 0 clamp(133px,37vw,215px); }
+  :is(#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) { margin-right:-16px; padding-right:16px; }
+  :is(#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) > .item { flex:0 0 clamp(133px,37vw,215px); }
   #grid { gap:9px; }
-  .app-catalog #grid > .item:first-child:not(.paired-item):not(:only-child) { grid-column:1/-1; display:grid; grid-template-columns:40% minmax(0,1fr); grid-template-rows:1fr auto auto 1fr; column-gap:14px; align-items:center; }
-  .app-catalog #grid > .item:first-child:not(.paired-item):not(:only-child) .visual { grid-column:1; grid-row:1/5; margin:0; }
-  .app-catalog #grid > .item:first-child:not(.paired-item):not(:only-child) :is(.name,.meta,.bottom,.availability) { grid-column:2; }
-  .app-catalog #grid > .item:first-child:not(.paired-item):not(:only-child) .name { align-self:end; }
-  .app-catalog #grid > .item:first-child:not(.paired-item):not(:only-child) .bottom { align-self:end; margin:0; }
   body #app-categories { display:none; }
   #app-catalog-tools:not(:has(#app-reset-search:not([hidden]))) { display:none; }
   #search { background:white; border:0; }
 }
 body #tabs.tabs { scroll-snap-type:none; }
-:is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .product-label-row:empty { display:none; }
+:is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) .product-label-row:empty { display:none; }
 
 body .hero.brand-cover:has(.season-track):not([hidden]) { display:block; height:clamp(380px,63svh,660px); background:#593829; }
 .season-track { display:flex; overflow-x:auto; width:100%; height:100%; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain; }
@@ -455,17 +450,17 @@ body .hero.brand-cover .season-copy :is(h1,h2) { color:white; font-weight:400; f
 }
 
 /* Keep compact product labels above the photo area. */
-:is(#grid, #bestsellers-track, #home-shelves .bestsellers-track) .product-label-row {
+:is(#grid, #bestsellers-track, :is(#home-shelves,#home-discovery) .bestsellers-track) .product-label-row {
   height: 13px;
   min-height: 13px;
 }
-:is(#grid, #bestsellers-track, #home-shelves .bestsellers-track) .item .hit-badge {
+:is(#grid, #bestsellers-track, :is(#home-shelves,#home-discovery) .bestsellers-track) .item .hit-badge {
   font-size: 8px;
   line-height: 1.15;
   padding: 2px 4px;
   border-radius: 4px;
 }
-:is(#grid, #bestsellers-track, #home-shelves .bestsellers-track) .product-image-area {
+:is(#grid, #bestsellers-track, :is(#home-shelves,#home-discovery) .bestsellers-track) .product-image-area {
   margin-top: 16px;
   height: calc(100% - 16px);
 }
@@ -509,9 +504,9 @@ header nav button,.brand-footer nav button,.coyli-side-panel button[data-info] {
 
 /* Clear status colours and an editorial loyalty invitation. */
 body .new-badge,
-:is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .item .new-badge { background:#b8ef43; color:#172315; }
+:is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) .item .new-badge { background:#b8ef43; color:#172315; }
 body .sale-badge,body .combo-discount,
-:is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .item .sale-badge { background:#9b3049; color:#fff; }
+:is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) .item .sale-badge { background:#9b3049; color:#fff; }
 body .sale-price { color:#9b3049; }
 body #shopping-shortcuts .loyalty-feature {
   position:relative; overflow:hidden; min-height:224px; padding:30px 38px;
@@ -579,31 +574,31 @@ body #shopping-shortcuts .loyalty-feature { min-height:236px; }
  body.app-home .season-controls { bottom:70px; right:4%; }
 }
 /* Give every badge its own full height instead of clipping it inside a 13px row. */
-:is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .product-label-row {
+:is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) .product-label-row {
  height:22px; min-height:22px; align-items:flex-start; gap:5px;
 }
-:is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .item :is(.hit-badge,.sale-badge) {
+:is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) .item :is(.hit-badge,.sale-badge) {
  flex:0 0 auto; align-self:flex-start; font-size:9px; line-height:14px; padding:3px 7px; border-radius:7px;
 }
-:is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .product-image-area {
+:is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) .product-image-area {
  margin-top:24px; height:calc(100% - 24px);
 }
 
 /* A clear, lively new-product label, sized for a phone rather than a tiny tag. */
-:is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .item .new-badge {
+:is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) .item .new-badge {
  background:#b8ef43; color:#172315; font-size:11px; font-weight:500; line-height:16px;
  padding:4px 9px; border-radius:8px; text-transform:lowercase; letter-spacing:0;
 }
-:is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .product-label-row:has(.new-badge) {
+:is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) .product-label-row:has(.new-badge) {
  height:26px; min-height:26px;
 }
-:is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .visual:has(.new-badge) .product-image-area {
+:is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) .visual:has(.new-badge) .product-image-area {
  margin-top:28px; height:calc(100% - 28px);
 }
 
 /* Approved outline treatment for all product status labels. */
 body :is(.hit-badge,.new-badge,.sale-badge,.combo-discount),
-:is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .item :is(.hit-badge,.new-badge,.sale-badge) {
+:is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) .item :is(.hit-badge,.new-badge,.sale-badge) {
  --badge-ink:#0047bb; --badge-outline:#94b0df;
  display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box;
  flex:0 0 auto; background:transparent; color:var(--badge-ink);
@@ -612,39 +607,39 @@ body :is(.hit-badge,.new-badge,.sale-badge,.combo-discount),
  text-transform:lowercase; letter-spacing:0; white-space:nowrap; box-shadow:none;
 }
 body .new-badge,
-:is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .item .new-badge {
+:is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) .item .new-badge {
  --badge-ink:#348a49; --badge-outline:#90bf9a;
 }
 body :is(.sale-badge,.combo-discount),
-:is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .item .sale-badge {
+:is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) .item .sale-badge {
  --badge-ink:#9b3049; --badge-outline:#ca98a4;
 }
-:is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .product-label-row,
-:is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .product-label-row:has(.new-badge) {
+:is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) .product-label-row,
+:is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) .product-label-row:has(.new-badge) {
  height:24px; min-height:24px; gap:5px; align-items:flex-start;
 }
-:is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .product-image-area,
-:is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .visual:has(.new-badge) .product-image-area {
+:is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) .product-image-area,
+:is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) .visual:has(.new-badge) .product-image-area {
  margin-top:26px; height:calc(100% - 26px);
 }
 @media(max-width:390px) {
- :is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .product-label-row:has(.sale-badge):has(.hit-badge) :is(.hit-badge,.sale-badge) {
+ :is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) .product-label-row:has(.sale-badge):has(.hit-badge) :is(.hit-badge,.sale-badge) {
   font-size:10px; padding-inline:6px;
  }
 }
 
 
 /* Keep framed photos square: source coordinates must not stretch with the card. */
-body :is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .item .visual{
+body :is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) .item .visual{
  display:block;position:relative;aspect-ratio:1;width:100%;height:auto;min-height:0;padding:0;background:#fff;
 }
-body :is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .product-label-row{
+body :is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) .product-label-row{
  position:absolute;inset:0 0 auto;height:24px;min-height:24px;margin:0;
 }
-body :is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .item .visual .product-image-area{
+body :is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) .item .visual .product-image-area{
  position:absolute;inset:26px 0 0;margin:0;height:auto;width:auto;min-height:0;container-type:normal;display:flex;align-items:center;justify-content:center;background:#fff;
 }
-body :is(#grid,#bestsellers-track,#home-shelves .bestsellers-track) .product-image-area .photo-frame{
+body :is(#grid,#bestsellers-track,:is(#home-shelves,#home-discovery) .bestsellers-track) .product-image-area .photo-frame{
  width:auto;height:100%;max-width:100%;aspect-ratio:1;flex:none;
 }
 body .photo-frame .product-photo{position:absolute;max-width:none;max-height:none;margin:0;right:auto;bottom:auto}

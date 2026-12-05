@@ -44,6 +44,8 @@
     return parts.filter(Boolean).join('\n\n');
   }
   function telegram(text){const long=[...text].length>3800||encodeURIComponent(text).length>14000;return {long,url:'https://t.me/coyli_parfum'+(long?'':'?text='+encodeURIComponent(text))};}
-  const api={sections,children,descriptions,branches,purposes,label,parent,type,matches,unit,productText,validate,message,telegram};
+  const isFragranceSection=c=>['Оригинал','Масляная парфюмерия','Селектив','Люкс'].includes(c);
+  const matchesGender=(item,gender)=>gender==='Все'||item.gender===gender;
+  const api={isFragranceSection,matchesGender,sections,children,descriptions,branches,purposes,label,parent,type,matches,unit,productText,validate,message,telegram};
   root.CoyliJourney=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);

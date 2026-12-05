@@ -68,3 +68,19 @@ test('Telegram preserves paragraphs; oversized requests use a safe copy fallback
   assert.equal(new URL(link.url).searchParams.get('text'),text);
   assert.deepEqual(J.telegram('я'.repeat(4000)),{long:true,url:'https://t.me/coyli_parfum'});
 });
+
+
+test('Fragrance gender filters partition known catalog genders without guessing missing values',()=>{
+  for(const category of ['Оригинал','Селектив','Люкс','Масляная парфюмерия']){
+    assert.equal(J.isFragranceSection(category),true);
+    const items=catalog.filter(x=>J.matches(x,category)&&!x.duplicateOf);
+    const genders=['Женский','Мужской','Унисекс'];
+    const selected=genders.flatMap(g=>items.filter(x=>J.matchesGender(x,g)));
+    assert.equal(new Set(selected.map(x=>x.id)).size,selected.length);
+    assert.equal(selected.length,items.filter(x=>genders.includes(x.gender)).length);
+    assert.equal(items.filter(x=>J.matchesGender(x,'Все')).length,items.length);
+  }
+  assert.equal(J.matchesGender({},'Унисекс'),false);
+  assert.equal(J.matchesGender({},'Все'),true);
+  assert.equal(J.isFragranceSection('Для дома'),false);
+});
