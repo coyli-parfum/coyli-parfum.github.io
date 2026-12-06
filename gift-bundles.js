@@ -18,7 +18,7 @@ const comboMoney=n=>Math.floor(Number(n)).toLocaleString('ru-RU',{maximumFractio
 const comboCents=n=>Math.round(Number(n)*100);
 function bundleByKey(key){return giftBundles.find(b=>b.key===key)}
 function bundleSelections(b){return bundleChoices[b.key]||(bundleChoices[b.key]=b.items.map(x=>({...x})))}
-function bundleProductUsable(x){return !!x&&!x.duplicateOf&&x.availability?.status!=='out_of_stock'&&!(Number(x.discountPercent)>0)}
+function bundleProductUsable(x){return !!x&&!x.duplicateOf&&window.CoyliStock?.summary(x)!=='out_of_stock'&&!(Number(x.discountPercent)>0)}
 function bundlePart(s){return {product:p.find(x=>x.id===Number(s.id)),vol:s.vol,type:s.type}}
 function bundleParts(b){return bundleSelections(b).map(bundlePart)}
 function bundleAmount(part){

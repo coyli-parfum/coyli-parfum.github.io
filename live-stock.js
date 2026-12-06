@@ -1,0 +1,43 @@
+(() => {
+ 'use strict';
+ const M=window.CoyliStockModel,STALE_MS=90000;
+ let data=null,metadata=null,selected='',pending=null;
+ try{const saved=localStorage.getItem('coyli-stock-branch');if(M.branches.includes(saved))selected=saved;}catch{}
+ const snapshot=()=>data&&Date.now()-Date.parse(data.updatedAt)<STALE_MS?data:null;
+ const emit=()=>window.dispatchEvent(new CustomEvent('coyli:stock'));
+ async function refresh(){
+  if(pending)return pending;
+  pending=(async()=>{
+   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+   try{
+    const r=await fetch('https://app.coyli.ru/api/storefront-stock',{cache:'no-store',credentials:'omit',mode:'cors',signal:controller.signal});
+    if(!r.ok)throw Error('stock');const next=await r.json();
+    const age=Date.now()-Date.parse(next.updatedAt);
+    if(next.schemaVersion!==1||!Array.isArray(next.products)||!Number.isFinite(age)||age>STALE_MS||age< -600000)throw Error('stale');
+    if(next.products.some(p=>!Number.isInteger(p.id)||!Array.isArray(p.options)||!p.branches))throw Error('shape');
+    data=next;metadata=next;return true;
+   }catch{data=null;return false;}
+   finally{clearTimeout(timeout);emit();}
+  })();
+  try{return await pending;}finally{pending=null;}
+ }
+ const canonicalFormat=(item,format)=>item.kind==='original'?'original':item.kind==='perfume'?(format==='oil'||/масло/i.test(format||'')?'oil':'spray'):'unit';
+ function line(item,volume,format){return {id:item.id,volume:String(volume),format:canonicalFormat(item,format)};}
+ function cartLines(cart,products){return cart.map(x=>{const p=products.find(p=>p.id===x.productId)||products.find(p=>p.name===x.name&&p.cat===x.cat);return p?line(p,x.vol,x.format):{id:-1,volume:String(x.vol),format:'unit'};});}
+ const text=status=>status==='in_stock'?'В наличии':status==='out_of_stock'?'Нет в наличии':'Уточняем наличие';
+ window.CoyliStock={
+  branches:M.branches,refresh,text,line,cartLines,
+  get branch(){return selected;},get ready(){return !!snapshot();},
+  select(branch){selected=M.branches.includes(branch)?branch:'';try{localStorage.setItem('coyli-stock-branch',selected);}catch{}emit();},
+  volumes(item){const product=metadata?.products.find(x=>x.id===item.id),type=canonicalFormat(item,'spray');return [...new Set([...(item.volumes||[]).map(String),...(product?.options||[]).filter(o=>o.format===type&&Number(item.price?.[o.volume])>0).map(o=>String(o.volume))])].sort((a,b)=>parseFloat(a)-parseFloat(b));},
+  summary(item,branch=selected){return M.summary(snapshot(),item.id,branch);},
+  check(lines,branch=selected){return M.check(snapshot(),lines,branch);},
+  selection(item,volume,format,branch=selected){return M.check(snapshot(),[line(item,volume,format)],branch)[0];}
+ };
+ setInterval(()=>{if(!document.hidden)refresh();},30000);
+ window.addEventListener('focus',refresh);
+ window.addEventListener('online',refresh);
+ window.addEventListener('offline',()=>{data=null;emit();});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+ refresh();
+})();
