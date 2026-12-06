@@ -434,11 +434,47 @@
   async function showWebOrder(saved=savedWebOrder()){
     if(!saved)return;try{const {order}=await orderAPI({action:'status',id:saved.id,token:saved.token});renderWebOrder(order);}catch(e){notify(e.message||'Не удалось обновить заказ');}
   }
-  function renderWebOrder(order){
+  function webOrderMessage(order,details={}){
+    const parts=['Здравствуйте! Заказ с сайта COYLI '+order.number, 'Филиал: '+order.branch];
+    if(details.method==='delivery')parts.push('Доставка'+(details.city?' · '+details.city:''));
+    else if(details.method==='pickup')parts.push('Самовывоз');
+    if(details.name)parts.push('Имя: '+details.name);
+    if(details.phone)parts.push('Телефон: '+details.phone);
+    parts.push(order.items.map((x,i)=>`${i+1}. ${x.name} · ${x.volume}${x.format?' · '+x.format:''} — ${money(x.amount/100)}`).join('\n'));
+    parts.push('Товары: '+money(order.total/100));
+    if(details.requestBonuses)parts.push('Хочу списать бонусы. Сумму согласуем при подтверждении.');
+    if(details.comment)parts.push('Комментарий: '+details.comment);
+    parts.push(order.paymentStatus==='paid'?'Оплата получена.':'Заказ не оплачен. Подтвердите, пожалуйста, наличие и способ оплаты.');
+    return parts.join('\n\n');
+  }
+  function webOrderTelegram(order,details={}){
+    const text=webOrderMessage(order,details),link=J.telegram(text);
+    // Long baskets still send the order number; staff have the full saved order.
+    if(link.long)link.url=J.telegram('Здравствуйте! Заказ с сайта COYLI '+order.number+'\nФилиал: '+order.branch+'\nТовары: '+money(order.total/100)+'\nПолный состав сохранён в программе. Подтвердите, пожалуйста, заказ.').url;
+    return {...link,text};
+  }
+  function completeWebOrder(order,command){
+    const {method,city,name,phone,comment,requestBonuses}=command;
+    const details={method,city,name,phone,comment,requestBonuses};
+    rememberWebOrder({id:command.id,token:command.token,details});
+    try{sessionStorage.removeItem('coyli-web-pending');}catch{}
+    cart=[];saveCart();renderWebOrder(order,details);
+    // Same-tab navigation works without a popup after the asynchronous API call.
+    // The rendered confirmation and its link remain available when going back.
+    try{location.assign(webOrderTelegram(order,details).url);}catch{}
+  }
+  function renderWebOrder(order,details){
     routeSheet('review');
-    const labels={new:'Заказ получен',confirmed:'Заказ проверен сотрудником',ready:'Заказ готов',expired:'Заказ закрыт',cancelled:'Заказ отменён',completed:'Заказ оформлен в магазине'},active=['new','confirmed','ready'].includes(order.status);
-    sheet(labels[order.status]||'Ваш заказ',`<h3>${esc(order.number)}</h3><p>${esc(order.branch)}</p>${active?`<p>${order.paymentStatus==='paid'?'Оплата получена. Товары закреплены за вами. Подготовим заказ и сообщим о готовности.':'Заказ получен, но пока не оплачен. Товары не закреплены и могут закончиться. Сотрудник свяжется с вами, проверит наличие и согласует оплату. Готовить заказ начнём после полной оплаты.'}</p>`:order.status==='expired'?'<p>Этот заказ закрыт по прежним условиям. Для покупки проверьте наличие и оформите новый заказ.</p>':''}<div class="app-review-items">${order.items.map(x=>`<div class="app-review-line"><span>${esc(x.name)}<small>${esc(x.volume)} · ${esc(x.format)}</small></span><strong>${money(x.amount/100)}</strong></div>`).join('')}</div><div class="app-cart-total"><span>Товары</span><strong>${money(order.total/100)}</strong></div><p class="app-hint">${active&&order.paymentStatus!=='paid'?'Оплата ещё не произведена. ':''}Сохраните номер заказа для обращения к менеджеру.</p>`,`<button type="button" class="primary" id="web-order-refresh">Обновить статус</button><a class="app-secondary-action" href="https://t.me/coyli_parfum?text=${encodeURIComponent('Здравствуйте! По заказу '+order.number)}" target="_blank" rel="noopener noreferrer">Написать менеджеру</a>`);
+    if(!details){const saved=savedWebOrder();details=saved?.id===order.id?saved.details||{}:{};}
+    const telegram=webOrderTelegram(order,details);
+    const labels={new:'Заказ сохранён',confirmed:'Заказ проверен сотрудником',ready:'Заказ готов',expired:'Заказ закрыт',cancelled:'Заказ отменён',completed:'Заказ оформлен в магазине'},active=['new','confirmed','ready'].includes(order.status);
+    const handoff=order.status==='new';
+    sheet(labels[order.status]||'Ваш заказ',`<h3>${esc(order.number)}</h3><p>${esc(order.branch)}</p>${handoff?'<p class="app-checkout-note">Заказ сохранён в программе. Чтобы сообщить о нём менеджеру, откройте Telegram и нажмите «Отправить» в чате COYLI. Сам сайт сообщение в Telegram не отправляет.</p>':''}${active?`<p>${order.paymentStatus==='paid'?'Оплата получена. Товары закреплены за вами. Подготовим заказ и сообщим о готовности.':'Заказ пока не оплачен. Товары не закреплены и могут закончиться. Наличие и способ оплаты согласуем в переписке. Готовить заказ начнём после полной оплаты.'}</p>`:order.status==='expired'?'<p>Этот заказ закрыт по прежним условиям. Для покупки проверьте наличие и оформите новый заказ.</p>':''}<div class="app-review-items">${order.items.map(x=>`<div class="app-review-line"><span>${esc(x.name)}<small>${esc(x.volume)} · ${esc(x.format)}</small></span><strong>${money(x.amount/100)}</strong></div>`).join('')}</div><div class="app-cart-total"><span>Товары</span><strong>${money(order.total/100)}</strong></div><p class="app-hint">Сохраните номер заказа для обращения к менеджеру.</p>${handoff?`<details class="app-product-description"><summary>Текст для Telegram</summary><label class="app-sr" for="web-order-text">Сообщение менеджеру</label><textarea id="web-order-text" class="app-order-text" readonly>${esc(telegram.text)}</textarea></details>`:''}`,`${handoff?`<a class="primary app-telegram-link" href="${esc(telegram.url)}">Открыть заказ в Telegram</a><p class="app-hint">В Telegram нажмите «Отправить». ${telegram.long?'В чат передадим номер заказа — полный состав уже есть у менеджера в программе.':'Если чат открылся без текста, скопируйте заказ и вставьте его в сообщение.'}</p><button type="button" class="app-secondary-action" id="web-order-copy">Скопировать заказ</button>`:`<a class="primary app-telegram-link" href="https://t.me/coyli_parfum?text=${encodeURIComponent('Здравствуйте! По заказу '+order.number)}">Написать менеджеру</a>`}<button type="button" class="app-secondary-action" id="web-order-refresh">Обновить статус</button>`);
     $('web-order-refresh').onclick=()=>showWebOrder();
+    if($('web-order-copy'))$('web-order-copy').onclick=async()=>{
+      try{await navigator.clipboard.writeText(telegram.text);notify('Заказ скопирован');}
+      catch{const field=$('web-order-text');field.closest('details').open=true;field.focus();field.select();notify('Выделили заказ — скопируйте текст');}
+    };
   }
   async function showReview(){
     if(!cart.length){showCart();return;}
@@ -448,17 +484,17 @@
     try{
       // A lost response may have created the unpaid request before a page reload.
       let recovery=null;try{const old=JSON.parse(sessionStorage.getItem('coyli-web-pending')||'null');if(old){const {quoteHash,...previous}=JSON.parse(old.signature);if(JSON.stringify(previous)===JSON.stringify(source))recovery=old.command;}}catch{}
-      if(recovery){try{const {order}=await orderAPI({action:'status',id:recovery.id,token:recovery.token});rememberWebOrder({id:recovery.id,token:recovery.token});cart=[];saveCart();try{sessionStorage.removeItem('coyli-web-pending');}catch{}renderWebOrder(order);return;}catch{}}
+      if(recovery){try{const {order}=await orderAPI({action:'status',id:recovery.id,token:recovery.token});completeWebOrder(order,recovery);return;}catch{}}
       const {quote}=await orderAPI({...source,action:'quote'});
       if(screen!=='checkout'&&screen!=='review')return;routeSheet('review');
-      sheet('Проверка заказа',`<div class="app-checkout-steps">1. Получение<span></span><b>2. Проверка</b></div><h3>Всё верно?</h3><div class="app-review-items">${quote.items.map(x=>`<div class="app-review-line"><span>${esc(x.name)}<small>${esc(x.volume)} · ${esc(x.format)}</small></span><strong>${money(x.amount/100)}</strong></div>`).join('')}</div><div class="app-cart-total"><span>Товары</span><strong>${money(quote.total/100)}</strong></div>${quote.total!==Math.round(amountTotal()*100)?'<p class="app-order-warning">Сумма уточнена по действующему прайсу. Проверьте её перед оформлением.</p>':''}<p>${draft.method==='delivery'?'Доставка · '+esc(draft.city)+' · сборка в филиале '+esc(quote.branch):'Самовывоз · '+esc(quote.branch)}</p><p>${esc(draft.name)} · ${esc(draft.phone)}</p>${requestBonuses?'<p>Списание бонусов согласуем при подтверждении.</p>':''}${draft.method==='delivery'?'<p>Адрес и стоимость доставки согласует сотрудник. Они не включены в сумму товаров.</p>':''}<p>Оформление заказа не резервирует товары. Начнём готовить их только после полной оплаты. Пока онлайн-оплата не подключена, наличие и способ оплаты согласует сотрудник.</p><label class="app-field"><span><input id="web-contact-consent" type="checkbox"> Разрешаю COYLI использовать указанные имя и телефон для связи и обработки этого заказа.</span></label><p id="web-order-error" role="alert"></p>`,`<button type="button" class="primary" id="web-order-submit">Оформить заказ · ${money(quote.total/100)}</button>`,showCheckout);
+      sheet('Проверка заказа',`<div class="app-checkout-steps">1. Получение<span></span><b>2. Проверка</b></div><h3>Всё верно?</h3><div class="app-review-items">${quote.items.map(x=>`<div class="app-review-line"><span>${esc(x.name)}<small>${esc(x.volume)} · ${esc(x.format)}</small></span><strong>${money(x.amount/100)}</strong></div>`).join('')}</div><div class="app-cart-total"><span>Товары</span><strong>${money(quote.total/100)}</strong></div>${quote.total!==Math.round(amountTotal()*100)?'<p class="app-order-warning">Сумма уточнена по действующему прайсу. Проверьте её перед оформлением.</p>':''}<p>${draft.method==='delivery'?'Доставка · '+esc(draft.city)+' · сборка в филиале '+esc(quote.branch):'Самовывоз · '+esc(quote.branch)}</p><p>${esc(draft.name)} · ${esc(draft.phone)}</p>${requestBonuses?'<p>Списание бонусов согласуем при подтверждении.</p>':''}${draft.method==='delivery'?'<p>Адрес и стоимость доставки согласует сотрудник. Они не включены в сумму товаров.</p>':''}<p>Оформление заказа не резервирует товары. Начнём готовить их только после полной оплаты. Пока онлайн-оплата не подключена, наличие и способ оплаты согласует сотрудник.</p><label class="app-field"><span><input id="web-contact-consent" type="checkbox"> Разрешаю COYLI использовать указанные имя и телефон для связи и обработки этого заказа.</span></label><p id="web-order-error" role="alert"></p>`,`<button type="button" class="primary" id="web-order-submit">Оформить и перейти в Telegram</button><p class="app-hint">Заказ сохранится на сайте. Затем в Telegram нажмите «Отправить», чтобы сообщить о нём менеджеру.</p>`,showCheckout);
       let pending=null;const signature=JSON.stringify({...source,quoteHash:quote.quoteHash});
       try{const old=JSON.parse(sessionStorage.getItem('coyli-web-pending')||'null');if(old?.signature===signature)pending=old.command;}catch{}
       $('web-order-submit').onclick=async()=>{
         if(!$('web-contact-consent').checked){$('web-order-error').textContent='Подтвердите использование контактов для обработки заказа.';return;}
         const button=$('web-order-submit');button.disabled=true;$('web-order-error').textContent='Отправляем заказ…';
         if(!pending){const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');pending={...source,action:'create',quoteHash:quote.quoteHash,id:crypto.randomUUID(),token,contactConsent:true};rememberWebOrder({id:pending.id,token:pending.token});try{sessionStorage.setItem('coyli-web-pending',JSON.stringify({signature,command:pending}));}catch{}}
-        try{const {order}=await orderAPI(pending);rememberWebOrder({id:pending.id,token:pending.token});try{sessionStorage.removeItem('coyli-web-pending');}catch{}cart=[];saveCart();await S.refresh();renderWebOrder(order);}
+        try{const {order}=await orderAPI(pending);completeWebOrder(order,pending);}
         catch(e){$('web-order-error').textContent=(e.name==='AbortError'?'Не получили подтверждение. Нажмите ещё раз — повторного заказа не будет.':e.message);button.disabled=false;}
       };
     }catch(e){
