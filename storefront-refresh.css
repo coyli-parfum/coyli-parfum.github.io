@@ -208,7 +208,7 @@ body :is(#grid,#bestsellers-track,#home-shelves,#home-discovery) .item.item .vis
 }
 body :is(#grid,#bestsellers-track,#home-shelves,#home-discovery) .item.item .product-image-area :is(.photo-frame,.product-photo){background:transparent;mix-blend-mode:multiply}
 body :is(#grid,#bestsellers-track,#home-shelves,#home-discovery) .item.item .visual .product-label-row{
- inset:auto 8px 8px;height:auto;min-height:0;margin:0;gap:4px;align-items:flex-end;z-index:1;
+ inset:8px 8px auto;height:auto;min-height:0;margin:0;gap:4px;align-items:flex-start;z-index:1;
 }
 body :is(#grid,#bestsellers-track,#home-shelves,#home-discovery) .item.item :is(.hit-badge,.new-badge,.sale-badge){
  font-size:10px;line-height:16px;padding:1px 7px;background:#fffffff0;
