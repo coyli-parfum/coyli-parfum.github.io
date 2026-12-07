@@ -194,3 +194,31 @@ body :is(#grid,#home-shelves,#home-discovery) .item .meta.meta{font-size:13px;li
 @media(max-width:750px){body :is(#grid,#home-shelves,#home-discovery) .item .name.name{font-size:15px}body :is(#grid,#home-shelves,#home-discovery) .item .meta.meta{font-size:12px}}
 
 @media(max-width:750px){.fragrance-filters{gap:6px}.fragrance-filters button{font-size:13px;padding:10px 12px}}
+
+/* Compact square cards across catalog, search and home shelves. */
+body :is(#grid,#bestsellers-track,#home-shelves,#home-discovery) .item.item{
+ aspect-ratio:1;box-sizing:border-box;display:grid;grid-template-rows:minmax(0,1fr) auto auto 26px;gap:3px;padding:12px;min-height:0;align-content:stretch;
+}
+body :is(#grid,#bestsellers-track,#home-shelves,#home-discovery) .item.item .visual{
+ aspect-ratio:auto;width:100%;height:100%;min-height:0;margin:0;
+}
+body :is(#grid,#bestsellers-track,#home-shelves,#home-discovery) .item.item .visual .product-image-area{
+ inset:0;margin:0;width:100%;height:100%;
+}
+body :is(#grid,#bestsellers-track,#home-shelves,#home-discovery) .item.item .visual:has(.new-badge,.sale-badge) .product-image-area{inset:23px 0 0;height:auto}
+body :is(#grid,#bestsellers-track,#home-shelves,#home-discovery) .item.item .name.name{
+ min-height:0;margin:0;font-size:14px;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;
+}
+body :is(#grid,#bestsellers-track,#home-shelves,#home-discovery) .item.item .meta.meta{
+ min-height:0;margin:0;font-size:11px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+body :is(#grid,#bestsellers-track,#home-shelves,#home-discovery) .item.item .bottom{min-height:0;margin:0;padding:0;gap:4px;align-items:center}
+body :is(#grid,#bestsellers-track,#home-shelves,#home-discovery) .item.item .price{font-size:14px;line-height:1.2}
+body :is(#grid,#bestsellers-track,#home-shelves,#home-discovery) .item.item .plus{height:26px;min-height:0;width:26px;min-width:26px;background:transparent}
+body :is(#grid,#bestsellers-track,#home-shelves,#home-discovery) .item.item :is(.stock-label,.availability){display:none}
+@media(max-width:750px){
+ body :is(#grid,#bestsellers-track,#home-shelves,#home-discovery) .item.item{padding:10px;border-radius:20px}
+ body :is(#grid,#bestsellers-track,#home-shelves,#home-discovery) .item.item .name.name{font-size:12px}
+ body :is(#grid,#bestsellers-track,#home-shelves,#home-discovery) .item.item .meta.meta{font-size:10px}
+ body :is(#grid,#bestsellers-track,#home-shelves,#home-discovery) .item.item .price{font-size:13px}
+}
