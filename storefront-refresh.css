@@ -238,3 +238,9 @@ body #grid{row-gap:24px}
  body :is(#grid,#bestsellers-track,#home-shelves,#home-discovery) .item.item .price{font-size:13px}
  body :is(#grid,#bestsellers-track,#home-shelves,#home-discovery) .item.item .bottom{padding-left:10px;gap:3px}
 }
+
+/* Discount badges use a clear red across catalog and product offers. */
+body :is(.sale-badge,.combo-discount),
+body :is(#grid,#bestsellers-track,#home-shelves,#home-discovery) .item.item .sale-badge{
+ --badge-ink:#e32626;--badge-outline:#e32626;color:#e32626;border-color:#e32626;
+}
