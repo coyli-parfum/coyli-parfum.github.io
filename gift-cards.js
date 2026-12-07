@@ -203,7 +203,7 @@ function updateDeliveryFields(){
 }
 window.renderGiftSection=function(){
  const r=root();if(!r||r.dataset.ready)return;r.dataset.ready='true';
- r.innerHTML=`<div class="gift-heading"><p class="gift-eyebrow">COYLI · ПОДАРОЧНЫЕ КАРТЫ</p><h2>Подарочные сертификаты</h2><p>Выберите формат, дизайн и сумму.</p></div>
+ r.innerHTML=`<div class="gift-heading"><h2>Подарочные сертификаты</h2><p>Выберите формат, дизайн и сумму.</p></div>
  <div class="gift-layout"><div class="gift-preview-col"><div class="gift-preview-stage"><div id="gift-electronic-preview"></div><div id="gift-physical-preview" hidden></div></div>
  <div class="gift-preview-caption"><span id="gift-preview-caption"></span><span id="gift-preview-value"></span></div><p class="gift-preview-note">Предпросмотр · действующую карту с кодом отправим после оплаты</p>
  <div id="gift-message-preview" class="gift-message-preview" hidden><p class="gift-eyebrow">ПОДПИСЬ К СООБЩЕНИЮ</p><p id="gift-message-recipient"></p><p id="gift-message-body"></p><p id="gift-message-sender"></p></div></div>
