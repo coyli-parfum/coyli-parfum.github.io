@@ -257,3 +257,29 @@ body #shopping-shortcuts .loyalty-art-approved>img{
   position:absolute;left:auto;right:12px;top:50%;bottom:auto;width:32%;height:auto;max-width:150px;margin:0;transform:translateY(-50%);
  }
 }
+
+/* Approved category covers: original packshots on quiet, flat backgrounds. */
+body[data-app-view='categories'] .app-category-designed{aspect-ratio:1;border:0}
+body[data-app-view='categories'] [data-cover='butters']{background:#f5f2ed}
+body[data-app-view='categories'] [data-cover='mists']{background:#faede3}
+body[data-app-view='categories'] [data-cover='diffusers']{background:#eef2f5}
+body[data-app-view='categories'] [data-cover='originals']{background:#edf3fc;aspect-ratio:auto;grid-template-columns:1fr 1.25fr}
+body .app-category-designed .app-category-caption{align-self:start;padding:18px 18px 0}
+body .app-category-designed strong{font-size:18px;line-height:1.25}
+body .app-category-designed .app-category-media{position:absolute;inset:23% 5% 5%;width:auto;height:auto;padding:0;overflow:visible;display:flex;align-items:center;justify-content:center;mix-blend-mode:multiply}
+body .app-category-designed .app-cover-object{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-width:0}
+body .app-category-designed .app-cover-object .photo-frame{width:auto;height:100%;max-width:100%;aspect-ratio:1;background:transparent}
+body [data-cover='mists'] .app-cover-object{transform:rotate(10deg) scale(.96)}
+body [data-cover='originals'] .app-category-caption{align-self:center;padding:24px}
+body [data-cover='originals'] .app-category-media{position:relative;inset:auto;width:100%;height:220px;overflow:hidden}
+body [data-cover='originals'] .app-cover-object{position:absolute;width:44%;bottom:12%;height:65%}
+body [data-cover='originals'] .app-cover-object-1{left:4%}
+body [data-cover='originals'] .app-cover-object-2{right:7%;height:82%}
+body .app-cover-photo{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+@media(max-width:750px){
+ body .app-category-designed .app-category-caption{padding:14px 12px 0}
+ body .app-category-designed strong{font-size:15px}
+ body [data-cover='originals'] .app-category-caption{padding:18px}
+ body [data-cover='originals'] .app-category-media{height:170px}
+ body [data-cover='originals'] strong{font-size:18px}
+}

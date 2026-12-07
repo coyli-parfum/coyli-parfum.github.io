@@ -177,7 +177,16 @@
   };
   const shelfAvailable=x=>isStorefrontProduct(x)&&S.summary(x)!=='out_of_stock';
   const coverIds={'Оригинал':231,'Селектив':274,'Люкс':153,'Крем-баттер':5,'Мисты':24,'Диффузор':35,'Рум-спрей':26};
+  const designedCovers={'Оригинал':'originals','Крем-баттер':'butters','Мисты':'mists','Диффузор':'diffusers'};
   function categoryArt(id){
+    if(designedCovers[id]){
+      const ids=id==='Оригинал'?[227,231]:[coverIds[id]];
+      return ids.map((productId,index)=>{
+        const item=p.find(x=>x.id===productId);
+        const photo=item&&(id==='Оригинал'?`<img class="app-cover-photo" src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy" decoding="async">`:productPhoto(item));
+        return item?`<span class="app-cover-object app-cover-object-${index+1}">${photo}</span>`:'';
+      }).join('');
+    }
     if(id==='Подарочные карты')return '<img class="app-cover-gift" src="assets/gifts/electronic/winter-skate.webp" alt="" width="1600" height="1000">';
     const item=p.find(x=>x.id===coverIds[id]&&shelfAvailable(x))||p.find(x=>shelfAvailable(x)&&(id==='Новинки'?x.isNew===true:id==='Скидки'?isDiscountedPerfume(x):x.cat===id));
     return item?productPhoto(item):'';
@@ -193,11 +202,10 @@
   }
   function showCategories(){
     routeSheet('categories');
-    const card=(id,name,detail='',wide=false)=>`<button type="button" class="app-category-card${wide?' app-category-wide':''}" data-app-category="${esc(id)}"><span class="app-category-caption"><strong>${esc(name)}</strong>${detail?`<small>${esc(detail)}</small>`:''}</span><span class="app-category-media" aria-hidden="true">${categoryArt(id)}</span></button>`;
+    const card=(id,name,detail='',wide=false)=>`<button type="button" class="app-category-card${wide?' app-category-wide':''}${designedCovers[id]?' app-category-designed':''}" data-app-category="${esc(id)}"${designedCovers[id]?` data-cover="${designedCovers[id]}"`:''}><span class="app-category-caption"><strong>${esc(name)}</strong>${detail?`<small>${esc(detail)}</small>`:''}</span><span class="app-category-media" aria-hidden="true">${categoryArt(id)}</span></button>`;
     const group=(title,body)=>`<section class="app-directory-group"><h2 class="app-tab-subtitle">${title}</h2><div class="app-directory-grid">${body}</div></section>`;
     sheet('Каталог',`<form class="app-directory-search" role="search"><label for="app-directory-query" class="app-sr">Аромат, бренд или нота</label>${icon('search')}<input type="search" id="app-directory-query" enterkeyhint="search" placeholder="Аромат, бренд или нота" required><button type="submit">Найти</button></form>
       <div class="app-directory-grid app-directory-promos">${card('Новинки','Новинки')}${card('Скидки','Скидки')}</div>
-      <a class="app-autumn-tile" href="#autumn"><span>Осенняя коллекция</span><img src="assets/collections/autumn-butters-white-lids-wide-20261118.webp" alt="Крем-баттеры осенней коллекции COYLI" width="1600" height="900"></a>
       <div class="app-directory-originals">${card('Оригинал','Оригинальные ароматы','',true)}</div>
       ${group('Масляные концентраты',card('Селектив','Селектив')+card('Люкс','Люкс'))}
       ${group('Для тела',card('Крем-баттер','Крем-баттеры')+card('Мисты','Мисты для тела'))}
