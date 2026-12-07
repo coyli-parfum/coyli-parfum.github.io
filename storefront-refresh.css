@@ -244,3 +244,16 @@ body :is(.sale-badge,.combo-discount),
 body :is(#grid,#bestsellers-track,#home-shelves,#home-discovery) .item.item .sale-badge{
  --badge-ink:#e32626;--badge-outline:#e32626;color:#e32626;border-color:#e32626;
 }
+
+/* Keep the loyalty illustration inside the banner at every screen width. */
+body #shopping-shortcuts .loyalty-art.loyalty-art-approved{
+ position:relative;inset:auto;flex:0 1 250px;width:250px;height:auto;max-width:32%;max-height:none;margin:0;transform:none;
+}
+body #shopping-shortcuts .loyalty-art-approved>img{
+ position:static;inset:auto;display:block;width:100%;height:auto;max-width:100%;max-height:none;object-fit:contain;
+}
+@media(max-width:750px){
+ body #shopping-shortcuts .loyalty-art.loyalty-art-approved{
+  position:absolute;left:auto;right:12px;top:50%;bottom:auto;width:32%;height:auto;max-width:150px;margin:0;transform:translateY(-50%);
+ }
+}
