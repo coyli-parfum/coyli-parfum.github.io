@@ -33,6 +33,8 @@
   let draft = {method:'pickup',branch:S.branch,city:'',name:'',comment:''};
   let installPrompt = null;
   let requestBonuses = false;
+  let promoCode = '', promoQuote = null, promoQuoteKey = '', promoRequest = 0;
+  try { promoCode = sessionStorage.getItem('coyli-promo-code') || ''; } catch {}
 
   const nav = document.createElement('nav');
   nav.className = 'app-nav'; nav.setAttribute('aria-label','Основная навигация');
@@ -391,15 +393,20 @@
     repriceCart();routeSheet('cart');const rows=groups(),total=amountTotal();
     if(!rows.length){sheet('Корзина',`<div class="app-empty app-tab-empty">${savedWebOrder()?'<button type="button" id="web-last-order" class="app-secondary-action">Мой последний заказ</button>':''}${icon('bag')}<h2>Корзина пока пустая</h2><p>Добавьте то, что хочется попробовать.</p></div><button type="button" class="primary app-tab-continue" id="app-empty-catalog">В каталог</button>`);$('app-empty-catalog').onclick=showCategories;if($('web-last-order'))$('web-last-order').onclick=()=>showWebOrder();return;}
     syncOriginalBranch();
-    const body=(savedWebOrder()?'<button type="button" id="web-last-order" class="app-secondary-action">Мой последний заказ</button>':'')+cartFulfilment()+saleNote()+'<section class="app-cart-items" aria-labelledby="cart-order-title"><h2 id="cart-order-title"></h2><div class="app-cart-lines">'+rows.map((g,i)=>{const x=g.item,item=productFor(x),bundle=!!x.bundleInstance;return `<div class="app-cart-row"><div class="app-cart-thumb">${item?productPhoto(item,x.vol):icon('bag')}</div><div class="app-cart-content"><h3>${esc(groupTitle(g))}</h3><button class="app-remove" type="button" data-remove-group="${i}" aria-label="Удалить ${esc(groupTitle(g))}">${icon('trash')}</button><p class="app-cart-detail">${esc(groupDetails(g))}</p><p class="stock-label" data-cart-stock="${g.indices.join(',')}"></p>${bundle&&x.packaging?'<p class="app-cart-detail">Фирменный пакет в комплекте</p>':''}<div class="app-cart-row-bottom">${bundle?'':`<div class="app-quantity"><button type="button" data-minus="${i}" aria-label="Уменьшить количество ${esc(x.name)}">−</button><output aria-label="Количество ${esc(x.name)}">${g.indices.length}</output><button type="button" data-plus="${i}" aria-label="Увеличить количество ${esc(x.name)}">+</button></div>`}<strong>${money(g.total)}</strong></div></div></div>`;}).join('')+`</div><div class="app-delivery-progress" id="cart-delivery-progress" ${draft.method==='pickup'?'hidden':''}>${total>=5000?'Доставка бесплатно':`До бесплатной доставки: ${money(5000-total)}`}<div class="app-progress-track"><span style="width:${Math.min(total/5000*100,100)}%"></span></div></div></section><section class="app-cart-bonuses" aria-label="Бонусы COYLI"><label class="app-cart-bonus-option"><span><strong>Списать бонусы</strong><small id="cart-bonus-help">Менеджер подтвердит сумму списания</small></span><input id="cart-request-bonuses" type="checkbox" role="switch" aria-label="Списать бонусы" aria-describedby="cart-bonus-help" ${requestBonuses?'checked':''}><span class="app-cart-switch" aria-hidden="true"></span></label><a class="app-cart-bonus-link" href="https://t.me/Coyly_Bot?start=ref=ckzVnuj2N4" target="_blank" rel="noopener noreferrer"><span><strong>Бонусная карта COYLI</strong><small>Открыть в Telegram</small></span>${icon('next')}</a></section><p class="app-checkout-note">Товары закрепляются после полной оплаты. Пока онлайн-оплата не подключена, способ оплаты согласует менеджер.</p>`;
-    sheet('Корзина',body,`<div class="app-cart-fee"><span id="cart-method-summary"></span><strong id="cart-fee-summary"></strong></div><div class="app-cart-total"><span id="cart-total-label"></span><strong>${money(total)}</strong></div><button type="button" class="primary" id="app-checkout">К оформлению</button>`,null,keep);
+    const body=(savedWebOrder()?'<button type="button" id="web-last-order" class="app-secondary-action">Мой последний заказ</button>':'')+cartFulfilment()+saleNote()+'<section class="app-cart-items" aria-labelledby="cart-order-title"><h2 id="cart-order-title"></h2><div class="app-cart-lines">'+rows.map((g,i)=>{const x=g.item,item=productFor(x),bundle=!!x.bundleInstance;return `<div class="app-cart-row"><div class="app-cart-thumb">${item?productPhoto(item,x.vol):icon('bag')}</div><div class="app-cart-content"><h3>${esc(groupTitle(g))}</h3><button class="app-remove" type="button" data-remove-group="${i}" aria-label="Удалить ${esc(groupTitle(g))}">${icon('trash')}</button><p class="app-cart-detail">${esc(groupDetails(g))}</p><p class="stock-label" data-cart-stock="${g.indices.join(',')}"></p>${bundle&&x.packaging?'<p class="app-cart-detail">Фирменный пакет в комплекте</p>':''}<div class="app-cart-row-bottom">${bundle?'':`<div class="app-quantity"><button type="button" data-minus="${i}" aria-label="Уменьшить количество ${esc(x.name)}">−</button><output aria-label="Количество ${esc(x.name)}">${g.indices.length}</output><button type="button" data-plus="${i}" aria-label="Увеличить количество ${esc(x.name)}">+</button></div>`}<strong>${money(g.total)}</strong></div></div></div>`;}).join('')+`</div><div class="app-delivery-progress" id="cart-delivery-progress" ${draft.method==='pickup'?'hidden':''}>${total>=5000?'Доставка бесплатно':`До бесплатной доставки: ${money(5000-total)}`}<div class="app-progress-track"><span style="width:${Math.min(total/5000*100,100)}%"></span></div></div></section><section class="app-cart-promo"><label class="app-field" for="cart-promo-code"><span>Промокод</span><input id="cart-promo-code" maxlength="40" autocomplete="off" value="${esc(promoCode)}" placeholder="Введите промокод"></label><button type="button" class="app-secondary-action" id="cart-promo-apply">Применить</button><button type="button" class="app-secondary-action" id="cart-promo-remove" ${promoCode?'':'hidden'}>Убрать промокод</button><p id="cart-promo-status" role="status" class="app-hint"></p></section><section class="app-cart-bonuses" aria-label="Бонусы COYLI"><label class="app-cart-bonus-option"><span><strong>Списать бонусы</strong><small id="cart-bonus-help">Менеджер подтвердит сумму списания</small></span><input id="cart-request-bonuses" type="checkbox" role="switch" aria-label="Списать бонусы" aria-describedby="cart-bonus-help" ${requestBonuses?'checked':''}><span class="app-cart-switch" aria-hidden="true"></span></label><a class="app-cart-bonus-link" href="https://t.me/Coyly_Bot?start=ref=ckzVnuj2N4" target="_blank" rel="noopener noreferrer"><span><strong>Бонусная карта COYLI</strong><small>Открыть в Telegram</small></span>${icon('next')}</a></section><p class="app-checkout-note">Товары закрепляются после полной оплаты. Пока онлайн-оплата не подключена, способ оплаты согласует менеджер.</p>`;
+    sheet('Корзина',body,`<div class="app-cart-fee"><span id="cart-method-summary"></span><strong id="cart-fee-summary"></strong></div><div class="app-cart-total"><span id="cart-total-label"></span><strong id="cart-pay-total">${money(total)}</strong></div><button type="button" class="primary" id="app-checkout">К оформлению</button>`,null,keep);
     refreshCartFulfilment(total);if($('web-last-order'))$('web-last-order').onclick=()=>showWebOrder();
-    $('panel').querySelectorAll('[name="cart-method"]').forEach(r=>r.onchange=()=>{draft.method=r.value;refreshCartFulfilment(total);});
-    $('cart-branch').onchange=e=>{draft.branch=e.target.value;S.select(draft.branch);updateCartStock();};
+    $('panel').querySelectorAll('[name="cart-method"]').forEach(r=>r.onchange=()=>{draft.method=r.value;refreshCartFulfilment(total);if(promoCode)applyCartPromo();});
+    $('cart-branch').onchange=e=>{draft.branch=e.target.value;S.select(draft.branch);updateCartStock();if(promoCode)applyCartPromo();};
     $('cart-city').oninput=e=>{draft.city=e.target.value.trim();};
     $('cart-comment').oninput=e=>{draft.comment=e.target.value;};
     $('cart-request-bonuses').onchange=e=>{requestBonuses=e.target.checked;};
-    $('app-checkout').onclick=showCheckout;
+    $('cart-promo-apply').onclick=()=>applyCartPromo(true);
+    $('cart-promo-code').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();applyCartPromo(true);}};
+    $('cart-promo-code').oninput=()=>{promoRequest++;promoQuote=null;promoQuoteKey='';$('cart-promo-status').textContent='Нажмите «Применить», чтобы проверить код';$('cart-pay-total').textContent=money(total);refreshCartFulfilment(total);};
+    $('cart-promo-remove').onclick=()=>{promoRequest++;promoCode='';promoQuote=null;promoQuoteKey='';try{sessionStorage.removeItem('coyli-promo-code');}catch{}showCart(true);};
+    $('app-checkout').onclick=async()=>{if($('cart-promo-code').value.trim()||promoCode){if(!await applyCartPromo(true))return;}showCheckout();};
+    if(promoCode)applyCartPromo();
     $('panel').querySelectorAll('[data-remove-group]').forEach(b=>b.onclick=()=>removeGroup(rows[Number(b.dataset.removeGroup)]));
     $('panel').querySelectorAll('[data-minus]').forEach(b=>b.onclick=()=>{const index=b.dataset.minus,g=rows[Number(index)];if(g.indices.length===1){removeGroup(g);return;}cart.splice(g.indices.at(-1),1);saveCart();showCart(true);$('panel').querySelector(`[data-minus="${index}"]`)?.focus({preventScroll:true});});
     $('panel').querySelectorAll('[data-plus]').forEach(b=>b.onclick=()=>{const index=b.dataset.plus,item=rows[Number(index)].item;const candidate=S.cartLines([item],p)[0];if(S.check([...stockCart(),candidate],stockBranch()).at(-1).status==='out_of_stock'){notify('Этого количества нет в выбранном бутике');return;}cart.push({...item});saveCart();showCart(true);$('panel').querySelector(`[data-plus="${index}"]`)?.focus({preventScroll:true});});
@@ -415,7 +422,7 @@
   }
   function showCheckout(){
     if(!cart.length){showCart();return;}routeSheet('checkout');
-    sheet('Оформление',detailsForm(),`<button type="submit" form="app-checkout-form" class="primary">Проверить заказ · ${money(amountTotal())}</button><p class="app-hint">Следующий шаг — проверка заказа перед отправкой менеджеру.</p>`,()=>{if(history.state?.fromTab&&history.state.returnHash==='#cart')history.back();else showCart();});
+    sheet('Оформление',detailsForm(),`<button type="submit" form="app-checkout-form" class="primary">Проверить заказ · ${money(checkoutTotal())}</button><p class="app-hint">Следующий шаг — проверка заказа перед отправкой менеджеру.</p>`,()=>{if(history.state?.fromTab&&history.state.returnHash==='#cart')history.back();else showCart();});
     const form=$('app-checkout-form');form.oninput=readDraft;
     form.querySelectorAll('[name="method"]').forEach(r=>r.onchange=()=>{readDraft();const pickup=draft.method==='pickup';syncOriginalBranch();$('app-branch').value=draft.branch;$('app-pickup-fields').hidden=!pickup;$('app-delivery-fields').hidden=pickup;$('app-branch').required=pickup;$('app-city').required=!pickup;});
     form.onsubmit=e=>{e.preventDefault();readDraft();if(draft.method==='delivery'&&!draft.city){$('app-city').setCustomValidity('Укажите город доставки');$('app-city').reportValidity();return;}$('app-city').setCustomValidity('');showReview();};
@@ -431,6 +438,28 @@
     catch{const field=$('app-order-text');field.closest('details').open=true;field.focus();field.select();notify('Выделили заказ — скопируйте текст');}
   }
   const orderEndpoint='https://app.coyli.ru/api/storefront-orders';
+  const promoKey=()=>JSON.stringify({items:stockCart(),method:draft.method,branch:draft.branch,promoCode});
+  const checkoutTotal=()=>promoQuote&&promoQuoteKey===promoKey()?promoQuote.total/100:amountTotal();
+  async function applyCartPromo(fromInput=false){
+    const request=++promoRequest;
+    if(fromInput)promoCode=($('cart-promo-code')?.value||'').trim().toUpperCase();
+    promoQuote=null;promoQuoteKey='';
+    try{sessionStorage.setItem('coyli-promo-code',promoCode);}catch{}
+    const status=$('cart-promo-status');if(!status)return false;
+    $('cart-pay-total').textContent=money(amountTotal());refreshCartFulfilment(amountTotal());
+    $('cart-promo-remove').hidden=!promoCode;
+    if(!promoCode){status.textContent='';$('cart-pay-total').textContent=money(amountTotal());refreshCartFulfilment(amountTotal());return true;}
+    if(cart.some(x=>x.bundleInstance)){status.textContent='Промокод не применяется к готовым наборам. Добавьте свечи отдельными товарами.';return false;}
+    const key=promoKey();status.textContent='Проверяем промокод…';
+    try{
+      const {quote}=await orderAPI({...JSON.parse(key),action:'quote'});
+      if(request!==promoRequest||key!==promoKey()||screen!=='cart')return false;
+      if(quote.promoCode!==promoCode||!quote.promoDiscount)throw Error('Промокод не применился');
+      promoQuote=quote;promoQuoteKey=key;
+      $('cart-promo-status').textContent='Промокод '+quote.promoCode+' применён · скидка '+money(quote.promoDiscount/100)+(quote.bonusExcluded?'. Бонусы на акционные товары не списываются.':'');
+      $('cart-pay-total').textContent=money(quote.total/100);refreshCartFulfilment(quote.total/100);return true;
+    }catch(e){if(request===promoRequest&&key===promoKey()&&screen==='cart'){$('cart-promo-status').textContent=e.message||'Не удалось проверить промокод';$('cart-pay-total').textContent=money(amountTotal());refreshCartFulfilment(amountTotal());}return false;}
+  }
   async function orderAPI(data){
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
     try{const response=await fetch(orderEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),credentials:'omit',mode:'cors',signal:controller.signal});const value=await response.json();if(!response.ok)throw Error(value.message||'Не удалось проверить заказ');return value;}
@@ -450,6 +479,7 @@
     if(details.phone)parts.push('Телефон: '+details.phone);
     parts.push(order.items.map((x,i)=>`${i+1}. ${x.name} · ${x.volume}${x.format?' · '+x.format:''} — ${money(x.amount/100)}`).join('\n'));
     parts.push('Товары: '+money(order.total/100));
+    if(order.promoCode)parts.push('Промокод '+order.promoCode+' · скидка '+money(order.promoDiscount/100)+(order.bonusExcluded?' · Без списания бонусов на акционные товары':''));
     if(details.requestBonuses)parts.push('Хочу списать бонусы. Сумму согласуем при подтверждении.');
     if(details.comment)parts.push('Комментарий: '+details.comment);
     parts.push(order.paymentStatus==='paid'?'Оплата получена.':'Заказ не оплачен. Подтвердите, пожалуйста, наличие и способ оплаты.');
@@ -466,7 +496,7 @@
     const details={method,city,name,phone,comment,requestBonuses};
     rememberWebOrder({id:command.id,token:command.token,details});
     try{sessionStorage.removeItem('coyli-web-pending');}catch{}
-    cart=[];saveCart();renderWebOrder(order,details);
+    cart=[];promoCode='';promoQuote=null;promoQuoteKey='';try{sessionStorage.removeItem('coyli-promo-code');}catch{}saveCart();renderWebOrder(order,details);
     // Same-tab navigation works without a popup after the asynchronous API call.
     // The rendered confirmation and its link remain available when going back.
     try{location.assign(webOrderTelegram(order,details).url);}catch{}
@@ -477,7 +507,7 @@
     const telegram=webOrderTelegram(order,details);
     const labels={new:'Заказ сохранён',confirmed:'Заказ проверен сотрудником',ready:'Заказ готов',expired:'Заказ закрыт',cancelled:'Заказ отменён',completed:'Заказ оформлен в магазине'},active=['new','confirmed','ready'].includes(order.status);
     const handoff=order.status==='new';
-    sheet(labels[order.status]||'Ваш заказ',`<h3>${esc(order.number)}</h3><p>${esc(order.branch)}</p>${handoff?'<p class="app-checkout-note">Заказ сохранён в программе. Чтобы сообщить о нём менеджеру, откройте Telegram и нажмите «Отправить» в чате COYLI. Сам сайт сообщение в Telegram не отправляет.</p>':''}${active?`<p>${order.paymentStatus==='paid'?'Оплата получена. Товары закреплены за вами. Подготовим заказ и сообщим о готовности.':'Заказ пока не оплачен. Товары не закреплены и могут закончиться. Наличие и способ оплаты согласуем в переписке. Готовить заказ начнём после полной оплаты.'}</p>`:order.status==='expired'?'<p>Этот заказ закрыт по прежним условиям. Для покупки проверьте наличие и оформите новый заказ.</p>':''}<div class="app-review-items">${order.items.map(x=>`<div class="app-review-line"><span>${esc(x.name)}<small>${esc(x.volume)} · ${esc(x.format)}</small></span><strong>${money(x.amount/100)}</strong></div>`).join('')}</div><div class="app-cart-total"><span>Товары</span><strong>${money(order.total/100)}</strong></div><p class="app-hint">Сохраните номер заказа для обращения к менеджеру.</p>${handoff?`<details class="app-product-description"><summary>Текст для Telegram</summary><label class="app-sr" for="web-order-text">Сообщение менеджеру</label><textarea id="web-order-text" class="app-order-text" readonly>${esc(telegram.text)}</textarea></details>`:''}`,`${handoff?`<a class="primary app-telegram-link" href="${esc(telegram.url)}">Открыть заказ в Telegram</a><p class="app-hint">В Telegram нажмите «Отправить». ${telegram.long?'В чат передадим номер заказа — полный состав уже есть у менеджера в программе.':'Если чат открылся без текста, скопируйте заказ и вставьте его в сообщение.'}</p><button type="button" class="app-secondary-action" id="web-order-copy">Скопировать заказ</button>`:`<a class="primary app-telegram-link" href="https://t.me/coyli_parfum?text=${encodeURIComponent('Здравствуйте! По заказу '+order.number)}">Написать менеджеру</a>`}<button type="button" class="app-secondary-action" id="web-order-refresh">Обновить статус</button>`);
+    sheet(labels[order.status]||'Ваш заказ',`<h3>${esc(order.number)}</h3><p>${esc(order.branch)}</p>${handoff?'<p class="app-checkout-note">Заказ сохранён в программе. Чтобы сообщить о нём менеджеру, откройте Telegram и нажмите «Отправить» в чате COYLI. Сам сайт сообщение в Telegram не отправляет.</p>':''}${active?`<p>${order.paymentStatus==='paid'?'Оплата получена. Товары закреплены за вами. Подготовим заказ и сообщим о готовности.':'Заказ пока не оплачен. Товары не закреплены и могут закончиться. Наличие и способ оплаты согласуем в переписке. Готовить заказ начнём после полной оплаты.'}</p>`:order.status==='expired'?'<p>Этот заказ закрыт по прежним условиям. Для покупки проверьте наличие и оформите новый заказ.</p>':''}<div class="app-review-items">${order.items.map(x=>`<div class="app-review-line"><span>${esc(x.name)}<small>${esc(x.volume)} · ${esc(x.format)}</small></span><strong>${money(x.amount/100)}</strong></div>`).join('')}</div><div class="app-cart-total"><span>Товары</span><strong>${money(order.total/100)}</strong></div>${order.promoCode?'<p>Промокод '+esc(order.promoCode)+' · скидка '+money(order.promoDiscount/100)+'</p>':''}<p class="app-hint">Сохраните номер заказа для обращения к менеджеру.</p>${handoff?`<details class="app-product-description"><summary>Текст для Telegram</summary><label class="app-sr" for="web-order-text">Сообщение менеджеру</label><textarea id="web-order-text" class="app-order-text" readonly>${esc(telegram.text)}</textarea></details>`:''}`,`${handoff?`<a class="primary app-telegram-link" href="${esc(telegram.url)}">Открыть заказ в Telegram</a><p class="app-hint">В Telegram нажмите «Отправить». ${telegram.long?'В чат передадим номер заказа — полный состав уже есть у менеджера в программе.':'Если чат открылся без текста, скопируйте заказ и вставьте его в сообщение.'}</p><button type="button" class="app-secondary-action" id="web-order-copy">Скопировать заказ</button>`:`<a class="primary app-telegram-link" href="https://t.me/coyli_parfum?text=${encodeURIComponent('Здравствуйте! По заказу '+order.number)}">Написать менеджеру</a>`}<button type="button" class="app-secondary-action" id="web-order-refresh">Обновить статус</button>`);
     $('web-order-refresh').onclick=()=>showWebOrder();
     if($('web-order-copy'))$('web-order-copy').onclick=async()=>{
       try{await navigator.clipboard.writeText(telegram.text);notify('Заказ скопирован');}
@@ -486,8 +516,8 @@
   }
   async function showReview(){
     if(!cart.length){showCart();return;}
-    if(cart.some(x=>x.bundleInstance)){showManagerReview();return;}
-    const source={items:stockCart(),method:draft.method,branch:draft.branch,name:draft.name,phone:draft.phone,city:draft.city,comment:draft.comment,requestBonuses};
+    if(cart.some(x=>x.bundleInstance)){if(promoCode){notify('Промокод не применяется к готовым наборам');showCart();return;}showManagerReview();return;}
+    const source={items:stockCart(),method:draft.method,branch:draft.branch,name:draft.name,phone:draft.phone,city:draft.city,comment:draft.comment,requestBonuses,promoCode};
     const submit=$('panel').querySelector('[form="app-checkout-form"]');if(submit)submit.disabled=true;
     try{
       // A lost response may have created the unpaid request before a page reload.
@@ -495,7 +525,7 @@
       if(recovery){try{const {order}=await orderAPI({action:'status',id:recovery.id,token:recovery.token});completeWebOrder(order,recovery);return;}catch{}}
       const {quote}=await orderAPI({...source,action:'quote'});
       if(screen!=='checkout'&&screen!=='review')return;routeSheet('review');
-      sheet('Проверка заказа',`<div class="app-checkout-steps">1. Получение<span></span><b>2. Проверка</b></div><h3>Всё верно?</h3><div class="app-review-items">${quote.items.map(x=>`<div class="app-review-line"><span>${esc(x.name)}<small>${esc(x.volume)} · ${esc(x.format)}</small></span><strong>${money(x.amount/100)}</strong></div>`).join('')}</div><div class="app-cart-total"><span>Товары</span><strong>${money(quote.total/100)}</strong></div>${quote.total!==Math.round(amountTotal()*100)?'<p class="app-order-warning">Сумма уточнена по действующему прайсу. Проверьте её перед оформлением.</p>':''}<p>${draft.method==='delivery'?'Доставка · '+esc(draft.city)+' · сборка в филиале '+esc(quote.branch):'Самовывоз · '+esc(quote.branch)}</p><p>${esc(draft.name)} · ${esc(draft.phone)}</p>${requestBonuses?'<p>Списание бонусов согласуем при подтверждении.</p>':''}${draft.method==='delivery'?'<p>Адрес и стоимость доставки согласует сотрудник. Они не включены в сумму товаров.</p>':''}<p>Оформление заказа не резервирует товары. Начнём готовить их только после полной оплаты. Пока онлайн-оплата не подключена, наличие и способ оплаты согласует сотрудник.</p><label class="app-field"><span><input id="web-contact-consent" type="checkbox"> Разрешаю COYLI использовать указанные имя и телефон для связи и обработки этого заказа.</span></label><p id="web-order-error" role="alert"></p>`,`<button type="button" class="primary" id="web-order-submit">Оформить и перейти в Telegram</button><p class="app-hint">Заказ сохранится на сайте. Затем в Telegram нажмите «Отправить», чтобы сообщить о нём менеджеру.</p>`,showCheckout);
+      sheet('Проверка заказа',`<div class="app-checkout-steps">1. Получение<span></span><b>2. Проверка</b></div><h3>Всё верно?</h3><div class="app-review-items">${quote.items.map(x=>`<div class="app-review-line"><span>${esc(x.name)}<small>${esc(x.volume)} · ${esc(x.format)}</small></span><strong>${money(x.amount/100)}</strong></div>`).join('')}</div><div class="app-cart-total"><span>Товары</span><strong>${money(quote.total/100)}</strong></div>${quote.promoCode?'<p class="app-hint">Промокод '+esc(quote.promoCode)+' · скидка '+money(quote.promoDiscount/100)+(quote.bonusExcluded?'. Бонусы на акционные товары не списываются.':'')+'</p>':''}${!quote.promoCode&&quote.total!==Math.round(amountTotal()*100)?'<p class="app-order-warning">Сумма уточнена по действующему прайсу. Проверьте её перед оформлением.</p>':''}<p>${draft.method==='delivery'?'Доставка · '+esc(draft.city)+' · сборка в филиале '+esc(quote.branch):'Самовывоз · '+esc(quote.branch)}</p><p>${esc(draft.name)} · ${esc(draft.phone)}</p>${requestBonuses?'<p>Списание бонусов согласуем при подтверждении.</p>':''}${draft.method==='delivery'?'<p>Адрес и стоимость доставки согласует сотрудник. Они не включены в сумму товаров.</p>':''}<p>Оформление заказа не резервирует товары. Начнём готовить их только после полной оплаты. Пока онлайн-оплата не подключена, наличие и способ оплаты согласует сотрудник.</p><label class="app-field"><span><input id="web-contact-consent" type="checkbox"> Разрешаю COYLI использовать указанные имя и телефон для связи и обработки этого заказа.</span></label><p id="web-order-error" role="alert"></p>`,`<button type="button" class="primary" id="web-order-submit">Оформить и перейти в Telegram</button><p class="app-hint">Заказ сохранится на сайте. Затем в Telegram нажмите «Отправить», чтобы сообщить о нём менеджеру.</p>`,showCheckout);
       let pending=null;const signature=JSON.stringify({...source,quoteHash:quote.quoteHash});
       try{const old=JSON.parse(sessionStorage.getItem('coyli-web-pending')||'null');if(old?.signature===signature)pending=old.command;}catch{}
       $('web-order-submit').onclick=async()=>{
@@ -507,6 +537,7 @@
       };
     }catch(e){
       if(screen!=='checkout'&&screen!=='review')return;
+      if(promoCode){notify(e.message||'Не удалось проверить промокод. Попробуйте ещё раз или уберите его в корзине.');showCart();return;}
       await showManagerReview();const warning=document.createElement('p');warning.className='app-order-warning';warning.textContent=(e.message||'Автоматическая проверка недоступна')+'. Резерв не создан. Заказ можно согласовать с менеджером.';$('panel').prepend(warning);
     }finally{if(submit)submit.disabled=false;}
   }
@@ -586,4 +617,5 @@
   window.addEventListener('focus',refreshSaleBoundary);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSaleBoundary();});
 })();
+
 

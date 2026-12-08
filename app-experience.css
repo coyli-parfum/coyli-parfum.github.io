@@ -703,3 +703,7 @@ body .app-product-panel .app-request-product{min-height:30px;margin-top:6px;padd
  body .app-product-panel .app-product-photo,body .app-product-panel .app-product-photo .photo-frame,body .app-product-panel .app-product-photo>.product-photo{width:76px;height:76px}
  body .app-product-panel .app-product-title{font-size:17px!important}
 }
+
+
+/* Cart promo shares the checkout controls and spacing. */
+.app-cart-promo{padding:20px 0;border-bottom:1px solid var(--app-line);margin-bottom:20px}.app-cart-promo .app-field{margin-bottom:6px}.app-cart-promo #cart-promo-apply{background:var(--app-soft);border-radius:var(--coyli-control-radius);font-size:14px}.app-cart-promo .app-hint:empty{display:none}

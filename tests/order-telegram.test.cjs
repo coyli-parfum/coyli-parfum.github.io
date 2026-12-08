@@ -13,7 +13,7 @@ function harness(){
   sessionStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},
   location:{assign:url=>navigations.push(url)},navigator:{clipboard:{writeText:async text=>{ctx.copied=text;}}},
   money:n=>n+' ₽',esc:s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),
-  cart:[{id:1}],draft:{method:'pickup',branch:'Ньютон',name:'Юлия',phone:'+79990000000',comment:'Упаковать',city:''},requestBonuses:true,screen:'checkout',
+  promoCode:'',promoQuote:null,promoQuoteKey:'',promoRequest:0,refreshCartFulfilment:()=>{},cart:[{id:1}],draft:{method:'pickup',branch:'Ньютон',name:'Юлия',phone:'+79990000000',comment:'Упаковать',city:''},requestBonuses:true,screen:'checkout',
   stockCart:()=>[{id:1,volume:'10',format:'spray'}],amountTotal:()=>1600,saveCart:()=>{ctx.cartSaved=true;},showCheckout:()=>{},showCart:()=>{},showManagerReview:()=>{},notify:text=>{ctx.notice=text;},
   routeSheet:s=>{ctx.screen=s;},
   sheet:(title,body,footer)=>{views.push({title,body,footer});for(const match of (body+footer).matchAll(/id="([^"]+)"/g))nodes[match[1]]={checked:false,disabled:false,textContent:''};},
@@ -72,4 +72,28 @@ test('Blocked storage or navigation leaves a usable saved confirmation instead o
 test('Customer text is escaped on the confirmation page',()=>{
  const h=harness();h.ctx.renderWebOrder(order,{comment:'<img src=x onerror=alert(1)>'});
  assert.doesNotMatch(h.views.at(-1).body,/<img/);assert.match(h.views.at(-1).body,/&lt;img/);
+});
+
+
+test('promo reaches both quote and create, review and saved Telegram handoff',async()=>{
+ const h=harness();h.ctx.promoCode='ТЕПЛО20';
+ const discounted={...order,total:79200,items:[{name:'Свеча',volume:'110',format:'',amount:79200}],promoCode:'ТЕПЛО20',promoDiscount:19800,bonusExcluded:true};
+ h.ctx.reply=data=>({ok:true,json:async()=>data.action==='quote'?{quote:{...discounted,quoteHash:'discounted-hash'}}:{order:discounted}});
+ await h.ctx.showReview();assert.equal(h.requests[0].promoCode,'ТЕПЛО20');assert.match(h.views.at(-1).body,/ТЕПЛО20/);assert.match(h.views.at(-1).body,/Бонусы на акционные товары не списываются/);
+ h.nodes['web-contact-consent'].checked=true;await h.nodes['web-order-submit'].onclick();assert.equal(h.requests[1].promoCode,'ТЕПЛО20');assert.equal(h.requests[1].quoteHash,'discounted-hash');assert.equal(h.ctx.promoCode,'');
+ assert.match(new URL(h.navigations[0]).searchParams.get('text'),/ТЕПЛО20 · скидка 198 ₽/);
+});
+
+test('invalid promo blocks manager fallback and keeps basket',async()=>{
+ const h=harness();h.ctx.promoCode='WRONG';let fallback=false,cart=false;h.ctx.showManagerReview=()=>{fallback=true;};h.ctx.showCart=()=>{cart=true;};
+ h.ctx.reply=()=>({ok:false,json:async()=>({message:'Промокод не применился'})});await h.ctx.showReview();assert.equal(fallback,false);assert.equal(cart,true);assert.equal(h.ctx.cart.length,1);assert.match(h.ctx.notice,/Промокод/);
+});
+
+test('cart promo uses server totals, resets invalid totals and ignores stale requests',async()=>{
+ const h=harness();h.ctx.screen='cart';for(const id of ['cart-promo-code','cart-promo-remove','cart-promo-status','cart-pay-total'])h.nodes[id]={value:' тепло20 ',textContent:''};
+ h.ctx.reply=()=>({ok:true,json:async()=>({quote:{promoCode:'ТЕПЛО20',promoDiscount:19800,total:129100,bonusExcluded:true}})});
+ assert.equal(await h.ctx.applyCartPromo(true),true);assert.equal(h.requests[0].promoCode,'ТЕПЛО20');assert.equal(h.nodes['cart-pay-total'].textContent,'1291 ₽');assert.match(h.nodes['cart-promo-status'].textContent,/Бонусы/);
+ h.ctx.reply=()=>({ok:false,json:async()=>({message:'Срок закончился'})});assert.equal(await h.ctx.applyCartPromo(),false);assert.equal(h.nodes['cart-pay-total'].textContent,'1600 ₽');assert.equal(h.ctx.promoQuote,null);
+ let release;h.ctx.reply=()=>new Promise(resolve=>{release=resolve;});const pending=h.ctx.applyCartPromo();h.ctx.promoRequest++;h.nodes['cart-promo-status'].textContent='Новый ввод';release({ok:true,json:async()=>({quote:{promoCode:'ТЕПЛО20',promoDiscount:19800,total:129100}})});assert.equal(await pending,false);assert.equal(h.nodes['cart-promo-status'].textContent,'Новый ввод');assert.equal(h.ctx.promoQuote,null);
+ h.nodes['cart-promo-code'].value='';assert.equal(await h.ctx.applyCartPromo(true),true);assert.equal(h.ctx.promoCode,'');assert.equal(h.nodes['cart-promo-remove'].hidden,true);
 });
