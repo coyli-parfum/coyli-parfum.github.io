@@ -259,25 +259,28 @@
     if(push&&location.hash!=='#product-'+id)history.pushState({appOverlay:true,returnHash:modalReturnHash,fromTab:openedFromCollection},'','#product-'+id);
     screen='product';drawProduct();
   };
-  function fragranceNotes(x){
+  function fragranceNotes(x,open=null){
     const lines=(x.notes||'').split('\n').filter(Boolean);
     const pyramid=lines.length>1&&lines.every(line=>/^[^:]{2,32}:\s*\S/.test(line));
-    if(!pyramid)return '<details class="app-product-description"><summary>Об аромате и ноты '+icon('down')+'</summary><p>'+esc(x.notes||'Описание уточняется.')+'</p></details>';
+    const expanded=open===null?!!(pyramid&&x.description):open;
+    if(!pyramid)return '<details class="app-product-description"'+(expanded?' open':'')+'><summary>Об аромате и ноты '+icon('down')+'</summary><p>'+esc(x.notes||'Описание уточняется.')+'</p></details>';
     const rows=lines.map(line=>{
       const i=line.indexOf(':');
       return '<div><dt>'+esc(line.slice(0,i))+'</dt><dd>'+esc(line.slice(i+1).trim())+'</dd></div>';
     }).join('');
-    return '<details class="app-product-description"'+(x.description?' open':'')+'><summary>Ноты аромата '+icon('down')+'</summary><dl class="note-pyramid">'+rows+'</dl></details>';
+    return '<details class="app-product-description"'+(expanded?' open':'')+'><summary>Ноты аромата '+icon('down')+'</summary><dl class="note-pyramid">'+rows+'</dl></details>';
   }
   drawProduct=function(keep=false){
     const x=current;if(!x)return;
+    const previousNotes=keep&&$('panel').querySelector('.app-product-description');
+    const notesOpen=previousNotes?previousNotes.open:null;
     let options=S.volumes(x),pr=x.price;
     if(x.cat==='Селектив'||x.cat==='Люкс'){pr=formatPrices(x,format);options=Object.keys(pr);if(!(vol in pr))vol=String(options[0]);}
     const regularAmount=pr[vol],amount=saleAmount(x,regularAmount,vol,format),unavailable=S.selection(x,vol,format).status==='out_of_stock';
     const canAdd=Number.isFinite(Number(amount))&&Number(amount)>0&&!unavailable;
     const availability=S.selection(x,vol,format);
-    const cartLimited=S.check([...stockCart(),stockLine(x)]).at(-1).status==='out_of_stock';
-    const body=`<div class="app-product-summary"><div class="app-product-photo">${productPhoto(x,vol)}</div><div class="app-product-summary-copy"><p class="app-eyebrow">${esc(J.type(x.cat))}</p><h3 class="app-product-title">${esc(x.name)}</h3>${x.isRestocked===true?'<span class="product-hit-badge new-badge restock-badge">снова в наличии</span>':''}${x.gender?'<p class="app-product-gender">'+esc(x.gender)+'</p>':''}</div></div>${x.description?'<p class="fragrance-story">'+esc(x.description)+'</p>':''}${x.kind==='perfume'?'<p class="app-product-kind-note">Масло или спрей COYLI. На фото — аромат-ориентир.</p>':x.kind==='original'?'<p class="app-product-kind-note">Полный флакон — по запросу.</p>':''}${x.kind==='perfume'?`<h4>Формат</h4><div class="app-format-grid" aria-label="Формат аромата"><button type="button" data-format="spray" aria-pressed="${format==='spray'}">Спрей</button><button type="button" data-format="oil" aria-pressed="${format==='oil'}">Чистое масло</button></div>`:''}<h4>${x.kind==='car'?'Количество в упаковке':x.cat==='Аромасаше'?'Вес':'Объём'}</h4><div class="app-volume-grid" aria-label="Выбор объёма">${options.map(v=>`<button type="button" data-volume="${esc(v)}" ${S.selection(x,v,format).status==='out_of_stock'?'disabled title="Нет этого объёма в выбранном бутике"':''} aria-pressed="${String(vol)===String(v)}">${esc(unit({vol:v,cat:x.cat}))}</button>`).join('')}</div>${stockBranches(x,vol,format)}${saleNote()}${fragranceNotes(x)}<button type="button" class="app-share" id="app-share-product">Скопировать ссылку на товар</button>`;
+    const cartLimited=S.check([...stockCart(),stockLine(x)]).slice(-1)[0].status==='out_of_stock';
+    const body=`<div class="app-product-summary"><div class="app-product-photo">${productPhoto(x,vol)}</div><div class="app-product-summary-copy"><p class="app-eyebrow">${esc(J.type(x.cat))}</p><h3 class="app-product-title">${esc(x.name)}</h3>${x.isRestocked===true?'<span class="product-hit-badge new-badge restock-badge">снова в наличии</span>':''}${x.gender?'<p class="app-product-gender">'+esc(x.gender)+'</p>':''}</div></div>${x.description?'<p class="fragrance-story">'+esc(x.description)+'</p>':''}${x.kind==='perfume'?'<p class="app-product-kind-note">Масло или спрей COYLI. На фото — аромат-ориентир.</p>':x.kind==='original'?'<p class="app-product-kind-note">Полный флакон — по запросу.</p>':''}${x.kind==='perfume'?`<h4>Формат</h4><div class="app-format-grid" aria-label="Формат аромата"><button type="button" data-format="spray" aria-pressed="${format==='spray'}">Спрей</button><button type="button" data-format="oil" aria-pressed="${format==='oil'}">Чистое масло</button></div>`:''}<h4>${x.kind==='car'?'Количество в упаковке':x.cat==='Аромасаше'?'Вес':'Объём'}</h4><div class="app-volume-grid" aria-label="Выбор объёма">${options.map(v=>`<button type="button" data-volume="${esc(v)}" ${S.selection(x,v,format).status==='out_of_stock'?'disabled title="Нет этого объёма в выбранном бутике"':''} aria-pressed="${String(vol)===String(v)}">${esc(unit({vol:v,cat:x.cat}))}</button>`).join('')}</div>${stockBranches(x,vol,format)}${saleNote()}${fragranceNotes(x,notesOpen)}<button type="button" class="app-share" id="app-share-product">Скопировать ссылку на товар</button>`;
     sheet('Выбор товара',body,`<div class="app-buy-row"><div class="price">${priceMarkup(x,regularAmount,'',vol,format)}</div><button type="button" class="primary" id="add-to-cart" ${canAdd&&!cartLimited?'':'disabled'}>${unavailable?'Нет в наличии':cartLimited?'Уже всё в корзине':'В корзину'}</button></div><button type="button" class="app-secondary-action app-request-product" id="app-request-product">Наличие, доставка или вопрос</button>`,null,keep);
     $('panel').classList.add('app-product-panel');
     $('panel').querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>{format=b.dataset.format;vol=format==='oil'?'2':defaultVolume(current);drawProduct(true);$('panel').querySelector(`[data-format="${format}"]`).focus({preventScroll:true});});
@@ -285,7 +288,7 @@
     $('app-request-product').onclick=()=>beginRequest({product:{id:x.id,name:x.name,cat:x.cat,vol,format:x.kind==='perfume'?(format==='oil'?'Чистое масло':'Спрей'):'',quantity:1},url:new URL('#product-'+x.id,location.href).href},'availability',()=>{screen='product';history.replaceState(history.state,'','#product-'+x.id);drawProduct();});
     $('app-share-product').onclick=()=>copyProductLink(x.id,$('app-share-product'));
     $('panel').querySelectorAll('[data-stock-branch]').forEach(b=>b.onclick=()=>{if(draft.method==='pickup')draft.branch=b.dataset.stockBranch;S.select(b.dataset.stockBranch);});
-    $('add-to-cart').onclick=()=>{if(!canAdd||S.check([...stockCart(),stockLine(x)]).at(-1).status==='out_of_stock'){notify('Этого количества нет в выбранном бутике');return;}cart.push({productId:x.id,name:x.name,cat:x.cat,format:x.kind==='perfume'?(format==='spray'?'Спрей':'Масло'):'',vol,amount:Number(saleAmount(x,pr[vol],vol,format))});saveCart();hide();notify('Добавлено в корзину','Открыть',showCart);};
+    $('add-to-cart').onclick=()=>{if(!canAdd||S.check([...stockCart(),stockLine(x)]).slice(-1)[0].status==='out_of_stock'){notify('Этого количества нет в выбранном бутике');return;}cart.push({productId:x.id,name:x.name,cat:x.cat,format:x.kind==='perfume'?(format==='spray'?'Спрей':'Масло'):'',vol,amount:Number(saleAmount(x,pr[vol],vol,format))});saveCart();hide();notify('Добавлено в корзину','Открыть',showCart);};
   };
 
   function stockBranches(x,volume,fmt){
@@ -408,8 +411,8 @@
     $('app-checkout').onclick=async()=>{if($('cart-promo-code').value.trim()||promoCode){if(!await applyCartPromo(true))return;}showCheckout();};
     if(promoCode)applyCartPromo();
     $('panel').querySelectorAll('[data-remove-group]').forEach(b=>b.onclick=()=>removeGroup(rows[Number(b.dataset.removeGroup)]));
-    $('panel').querySelectorAll('[data-minus]').forEach(b=>b.onclick=()=>{const index=b.dataset.minus,g=rows[Number(index)];if(g.indices.length===1){removeGroup(g);return;}cart.splice(g.indices.at(-1),1);saveCart();showCart(true);$('panel').querySelector(`[data-minus="${index}"]`)?.focus({preventScroll:true});});
-    $('panel').querySelectorAll('[data-plus]').forEach(b=>b.onclick=()=>{const index=b.dataset.plus,item=rows[Number(index)].item;const candidate=S.cartLines([item],p)[0];if(S.check([...stockCart(),candidate],stockBranch()).at(-1).status==='out_of_stock'){notify('Этого количества нет в выбранном бутике');return;}cart.push({...item});saveCart();showCart(true);$('panel').querySelector(`[data-plus="${index}"]`)?.focus({preventScroll:true});});
+    $('panel').querySelectorAll('[data-minus]').forEach(b=>b.onclick=()=>{const index=b.dataset.minus,g=rows[Number(index)];if(g.indices.length===1){removeGroup(g);return;}cart.splice(g.indices.slice(-1)[0],1);saveCart();showCart(true);$('panel').querySelector(`[data-minus="${index}"]`)?.focus({preventScroll:true});});
+    $('panel').querySelectorAll('[data-plus]').forEach(b=>b.onclick=()=>{const index=b.dataset.plus,item=rows[Number(index)].item;const candidate=S.cartLines([item],p)[0];if(S.check([...stockCart(),candidate],stockBranch()).slice(-1)[0].status==='out_of_stock'){notify('Этого количества нет в выбранном бутике');return;}cart.push({...item});saveCart();showCart(true);$('panel').querySelector(`[data-plus="${index}"]`)?.focus({preventScroll:true});});
   };
 
   function detailsForm(){
@@ -574,7 +577,7 @@
     if(e.key==='Escape'){e.preventDefault();hide();return;}
     if(e.key==='Tab'){
       const items=[...$('panel').querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea,summary,[tabindex="0"]')].filter(x=>x.getClientRects().length);
-      const first=items[0],last=items.at(-1);if(!first)return;
+      const first=items[0],last=items.slice(-1)[0];if(!first)return;
       if(e.shiftKey&&(document.activeElement===first||document.activeElement===$('panel'))){e.preventDefault();last.focus();}
       else if(!e.shiftKey&&(document.activeElement===last||document.activeElement===$('panel'))){e.preventDefault();first.focus();}
     }
