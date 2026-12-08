@@ -563,7 +563,7 @@
     if(hash==='#cart'){showCart();return;}
     if(hash==='#categories'){showCategories();return;}
     if(hash==='#more'){showMore();return;}
-    if(Object.hasOwn(infoTitles,hash.slice(1))){showInformation(hash.slice(1));return;}
+    if(Object.prototype.hasOwnProperty.call(infoTitles,hash.slice(1))){showInformation(hash.slice(1));return;}
     if(['#collection-sweet','#collection-hits'].includes(hash)){history.replaceState(null,'','#categories');showCategories();return;}
     if(hash==='#checkout'||hash==='#review'){showCheckout();return;}
     if(hash==='#request'||hash==='#request-review'){showRequest();return;}
