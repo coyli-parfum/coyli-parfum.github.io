@@ -3,6 +3,7 @@
 'use strict';
 const art='assets/gifts/electronic/';
 const designs=[
+{id:'velvet-silver',label:'Синий бархат',x:90,y:890,size:90,tone:'silver',image:art+'velvet-silver-20261212.webp'},
 {id:'winter-skate',label:'Встретимся на катке',x:95,y:875,size:104,image:art+'winter-skate.webp'},
 {id:'winter-sled',label:'Подарок с ветерком',x:95,y:875,size:104,image:art+'winter-sled.webp'},
 {id:'winter-snow',label:'Планы на зиму',x:95,y:875,size:104,image:art+'winter-snow.webp'},

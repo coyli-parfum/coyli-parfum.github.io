@@ -2,13 +2,13 @@
 (()=>{
 'use strict';
 const M=window.CoyliGiftCards, U=window.CoyliGiftCustom;
-const state={format:'electronic',amount:3000,design:'winter-skate',wish:'',recipient:'',sender:'',step:0,wishGroup:'universal',deliveryTo:'self',messenger:'telegram',contact:'',deliveryNote:'',customImage:'',artRef:'',crop:{zoom:1,x:50,y:50}};
+const state={format:'electronic',amount:3000,design:'velvet-silver',wish:'',recipient:'',sender:'',step:0,wishGroup:'universal',deliveryTo:'self',messenger:'telegram',contact:'',deliveryNote:'',customImage:'',artRef:'',crop:{zoom:1,x:50,y:50}};
 const DRAFT_KEY='coyli-gift-draft-v1';
 let customImg=null,customCanvas=null,customFile=null,customBusy=false,uploadSerial=0,exportSerial=0,draftTimer;
-let electronicDesign='winter-skate';
+let electronicDesign='velvet-silver';
 // Both formats share the approved full-bleed artwork and the same 1.6:1 frame.
 const plastic={1500:'heart',3000:'bow',5000:'gift'};
-const descriptions={'winter-skate':'Зимний каток и подарок с вашим настроением.','winter-sled':'Для тех, с кем хочется разделить эту зиму.','winter-snow':'Собрать снеговика. Выбрать новый аромат. Порадовать близкого.',hug:'Тёплые объятия, даже если вы далеко.',love:'Для слов, которые хочется сказать лично.',bloom:'Пусть каждый день будет чуть светлее.',chrome:'Сдержанный блеск. Особенный подарок.',rug:'Знакомое чувство: ты там, где тебя любят.',blanket:'Забота, которую почти можно потрогать.',game:'Новый аромат — новый уровень настроения.',heart:'Когда всё самое важное — от сердца.',bow:'Тот самый повод сделать красиво.',gift:'Большая радость в маленьком подарке.'};
+const descriptions={'velvet-silver':'Хороший вкус. Свободный выбор.','winter-skate':'Зимний каток и подарок с вашим настроением.','winter-sled':'Для тех, с кем хочется разделить эту зиму.','winter-snow':'Собрать снеговика. Выбрать новый аромат. Порадовать близкого.',hug:'Тёплые объятия, даже если вы далеко.',love:'Для слов, которые хочется сказать лично.',bloom:'Пусть каждый день будет чуть светлее.',chrome:'Сдержанный блеск. Особенный подарок.',rug:'Знакомое чувство: ты там, где тебя любят.',blanket:'Забота, которую почти можно потрогать.',game:'Новый аромат — новый уровень настроения.',heart:'Когда всё самое важное — от сердца.',bow:'Тот самый повод сделать красиво.',gift:'Большая радость в маленьком подарке.'};
 const wishGroups=window.CoyliGiftWishes;
 const root=()=>document.getElementById('gift-section');
 const el=id=>root().querySelector('#'+id);
@@ -268,7 +268,7 @@ window.renderGiftSection=function(){
  el('gift-custom-use').addEventListener('click',()=>{if(customImg){state.design='custom';electronicDesign='custom';updatePreview();}});
  for(const key of ['zoom','x','y'])el('gift-crop-'+key).addEventListener('input',e=>{state.crop[key]=Number(e.target.value);updatePreview();});
  el('gift-crop-reset').addEventListener('click',()=>{state.crop={zoom:1,x:50,y:50};updatePreview();});
- const groups={all:M.designs.map(d=>d.id),winter:['winter-skate','winter-sled','winter-snow'],mom:['hug','love','bloom','heart','blanket'],friends:['chrome','game','bow','gift'],warm:['hug','rug','blanket']};
+ const groups={all:M.designs.map(d=>d.id),winter:['winter-skate','winter-sled','winter-snow'],mom:['hug','love','bloom','heart','blanket'],friends:['velvet-silver','chrome','game','bow','gift'],warm:['hug','rug','blanket']};
  r.querySelectorAll('[data-gift-filter]').forEach(b=>b.addEventListener('click',()=>{
   const ids=groups[b.dataset.giftFilter];r.querySelectorAll('[data-gift-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
   r.querySelectorAll('[data-gift-design]').forEach(x=>x.hidden=!ids.includes(x.dataset.giftDesign));

@@ -180,3 +180,6 @@
 #gift-section .gift-heading>p:last-child{font-size:15px;color:#65717c;max-width:680px;line-height:1.5}
 #gift-section .gift-heading h2{color:#28323a;font-size:32px;line-height:1.2;letter-spacing:-.03em;margin:0 0 10px}
 @media(max-width:750px){#gift-section .gift-heading{padding:0;margin:10px 0 24px}#gift-section .gift-heading h2{font-size:28px!important}#gift-section .gift-heading>p:last-child{font-size:14px}}
+
+/* Silver denomination on the blue velvet artwork. */
+#gift-section .gift-amount-silver text{fill:#eceef1;text-shadow:0 2px 2px #002568,0 -1px 0 #fff}
