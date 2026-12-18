@@ -23330,5 +23330,89 @@
       375,
       500
     ]
+  },
+  {
+    "id": 502,
+    "name": "Brunello Cucinelli Ricordo",
+    "cat": "Оригинал",
+    "kind": "original",
+    "volumes": [
+      2,
+      3,
+      5,
+      10,
+      15,
+      20,
+      30,
+      50,
+      100
+    ],
+    "price": {
+      "2": 1500,
+      "3": 2250,
+      "5": 3750,
+      "10": 7500,
+      "15": 11250,
+      "20": 15000,
+      "30": 22500,
+      "50": 37500,
+      "100": 75000
+    },
+    "notes": "Верхние ноты: кориандр\nСердце: жасмин самбак, кокос, акигалавуд (Akigalawood)\nБаза: пачули, кедр, ваниль, кашмеран",
+    "gender": "Унисекс",
+    "sortBrand": "brunello cucinelli",
+    "image": "assets/originals/brunello-cucinelli-ricordo-20261218.jpg",
+    "imageSource": "https://media.brunellocucinelli.com/image/upload/f_auto%2Cq_auto%2Cdpr_auto/t_bc_sfcc_v_image/v1773241983/prod/seecommerce/original/261MQ40083210-C00R-R.jpeg?_i=AG",
+    "imageFrame": [
+      35,
+      330,
+      1500,
+      1571,
+      2000
+    ],
+    "notesSource": "Скриншот Fragrantica, предоставленный пользователем 18.12.2026",
+    "priceSource": "Цена пользователя от 18.12.2026: 750 ₽ за 1 мл"
+  },
+  {
+    "id": 503,
+    "name": "Giorgio Armani Emporio Armani Stronger With You Intensely",
+    "cat": "Оригинал",
+    "kind": "original",
+    "volumes": [
+      2,
+      3,
+      5,
+      10,
+      15,
+      20,
+      30,
+      50,
+      100
+    ],
+    "price": {
+      "2": 600,
+      "3": 900,
+      "5": 1500,
+      "10": 3000,
+      "15": 4500,
+      "20": 6000,
+      "30": 9000,
+      "50": 15000,
+      "100": 30000
+    },
+    "notes": "Верхние ноты: розовый перец, можжевельник, фиалка\nСердце: тоффи, корица, лаванда, шалфей\nБаза: ваниль, амбра, бобы тонка, замша",
+    "gender": "Мужской",
+    "sortBrand": "giorgio armani",
+    "image": "assets/originals/giorgio-armani-stronger-with-you-intensely-20261218.jpg",
+    "imageSource": "https://fimgs.net/mdimg/perfume-thumbs/375x500.52802.jpg",
+    "notesSource": "Скриншот Fragrantica, предоставленный пользователем 18.12.2026",
+    "priceSource": "Цена пользователя от 18.12.2026: 300 ₽ за 1 мл",
+    "imageFrame": [
+      -105,
+      -40,
+      585,
+      375,
+      500
+    ]
   }
 ]
