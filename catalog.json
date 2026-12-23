@@ -23414,5 +23414,19 @@
       375,
       500
     ]
+  },
+  {
+    "id": 504,
+    "name": "Мороз готов",
+    "cat": "Диффузор",
+    "volumes": [
+      100
+    ],
+    "price": {
+      "100": 1590
+    },
+    "notes": "",
+    "kind": "home",
+    "image": "assets/diffusers/moroz-gotov-100-20261223.webp"
   }
 ]
