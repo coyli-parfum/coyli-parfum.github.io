@@ -1,0 +1,20 @@
+# Candidate blocks only. Inspect the LIVE config first; never replace the
+# entire Caddyfile or the app.coyli.ru site with this file.
+# Requires a verified release at /srv/coyli-catalog/current, readable by Caddy.
+coyli.ru {
+    root * /srv/coyli-catalog/current
+    encode zstd gzip
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy strict-origin-when-cross-origin
+        X-Frame-Options DENY
+        Cache-Control "no-cache"
+    }
+    @private path /admin.html /.git/* /ops/* /tests/*
+    respond @private 404
+    file_server
+}
+
+www.coyli.ru {
+    redir https://coyli.ru{uri} permanent
+}
