@@ -111,7 +111,7 @@
     const winterScenes={'oil-perfume':'skaters','home':'snowman'};
     const shelves=[
       {title:'хиты парфюмерии',route:'oil-perfume',match:x=>['Оригинал','Селектив','Люкс'].includes(x.cat)},
-      {title:'хиты для тела',route:'body',match:x=>['Крем-баттер','Мисты'].includes(x.cat)},
+      {title:'хиты для тела',route:'body',match:x=>['Крем-баттер','Мисты','Скраб для тела'].includes(x.cat)},
       {title:'хиты для дома',route:'home',match:x=>homeCategories.has(x.cat)},
       {title:'хиты автопарфюма',route:'car',match:x=>x.cat==='Автопарфюм'}
     ];
@@ -210,7 +210,7 @@
       <div class="app-directory-grid app-directory-promos">${card('Новинки','Новинки')}${card('Скидки','Скидки')}</div>
       <div class="app-directory-originals">${card('Оригинал','Оригинальные ароматы','',true)}</div>
       ${group('Масляные концентраты',card('Селектив','Селектив')+card('Люкс','Люкс'))}
-      ${group('Для тела',card('Крем-баттер','Крем-баттеры')+card('Мисты','Мисты для тела'))}
+      ${group('Для тела',card('Крем-баттер','Крем-баттеры')+card('Мисты','Мисты для тела')+card('Скраб для тела','Скрабы для тела'))}
       ${group('Для дома',card('Свеча','Свечи')+card('Диффузор','Диффузоры')+card('Рум-спрей','Рум-спреи')+card('Аромасаше','Аромасаше'))}
       ${group('Для авто',card('Автопарфюм','Автопарфюм','',true))}
       ${group('В подарок',card('Подарочные карты','Подарочные сертификаты','Электронные и пластиковые',true))}`);
@@ -620,5 +620,3 @@
   window.addEventListener('focus',refreshSaleBoundary);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSaleBoundary();});
 })();
-
-

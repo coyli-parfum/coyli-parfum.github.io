@@ -1087,10 +1087,12 @@
     "name": "Тайга to go",
     "cat": "Диффузор",
     "volumes": [
-      50
+      50,
+      100
     ],
     "price": {
-      "50": 990
+      "50": 990,
+      "100": 1590
     },
     "notes": "",
     "kind": "home",
@@ -23425,8 +23427,161 @@
     "price": {
       "100": 1590
     },
-    "notes": "",
+    "notes": "Можжевельник · сосна · красная смородина",
     "kind": "home",
-    "image": "assets/diffusers/moroz-gotov-100-20261223.webp"
+    "image": "assets/diffusers/moroz-gotov-100-20261223.webp",
+    "isNew": true
+  },
+  {
+    "id": 505,
+    "name": "Мандарин онлайн",
+    "cat": "Крем-баттер",
+    "kind": "home",
+    "volumes": [
+      50,
+      75,
+      150
+    ],
+    "price": {
+      "50": 349,
+      "75": 499,
+      "150": 949
+    },
+    "notes": "Мандарин · белый мускус · карамель",
+    "description": "Сочный сладкий мандарин — как в самый разгар сезона.",
+    "image": "assets/butters/winter-butters-20261225.webp",
+    "imageFrame": [
+      850,
+      -20,
+      887,
+      1774,
+      887
+    ],
+    "isNew": true
+  },
+  {
+    "id": 506,
+    "name": "Черничный йогурт",
+    "cat": "Крем-баттер",
+    "kind": "home",
+    "volumes": [
+      50,
+      75,
+      150
+    ],
+    "price": {
+      "50": 349,
+      "75": 499,
+      "150": 949
+    },
+    "notes": "Черника · сливки · ваниль",
+    "description": "Как открываешь крышку черничного йогурта: черника, сливки и ваниль.",
+    "image": "assets/butters/winter-butters-20261225.webp",
+    "imageFrame": [
+      25,
+      -20,
+      887,
+      1774,
+      887
+    ],
+    "isNew": true
+  },
+  {
+    "id": 507,
+    "name": "Пряный апельсин",
+    "cat": "Мисты",
+    "kind": "spray",
+    "volumes": [
+      60
+    ],
+    "price": {
+      "60": 990
+    },
+    "notes": "Апельсин · корица · карамель",
+    "description": "Сначала корица, затем — пряный апельсиновый чай.",
+    "image": "assets/mists/spicy-orange-60-20261225.webp",
+    "isNew": true
+  },
+  {
+    "id": 508,
+    "name": "Клюква на дом",
+    "cat": "Скраб для тела",
+    "kind": "home",
+    "volumes": [
+      300
+    ],
+    "price": {
+      "300": 1190
+    },
+    "notes": "Клюква · красная смородина · пихта",
+    "description": "Ягодный аромат с хвойной нотой. Объём 300 мл, масса нетто 480 г.",
+    "image": "assets/scrubs/cranberry-300-20261225.webp",
+    "imageFrame": [
+      -48,
+      0,
+      1303,
+      1207,
+      1303
+    ],
+    "isNew": true
+  },
+  {
+    "id": 509,
+    "name": "Ёлка вас отметила",
+    "cat": "Свеча",
+    "kind": "home",
+    "volumes": [
+      110
+    ],
+    "price": {
+      "110": 990
+    },
+    "notes": "Мандарин · сосна · розмарин",
+    "image": "assets/candles/elka-110-20261225.webp",
+    "isNew": true
+  },
+  {
+    "id": 510,
+    "name": "Пряник печатает…",
+    "cat": "Свеча",
+    "kind": "home",
+    "volumes": [
+      110
+    ],
+    "price": {
+      "110": 990
+    },
+    "notes": "Имбирь · корица · выпечка",
+    "image": "assets/candles/winter-pair-20261225.webp",
+    "imageFrame": [
+      130,
+      50,
+      800,
+      1774,
+      887
+    ],
+    "isNew": true
+  },
+  {
+    "id": 511,
+    "name": "Чат с черникой",
+    "cat": "Свеча",
+    "kind": "home",
+    "volumes": [
+      110
+    ],
+    "price": {
+      "110": 990
+    },
+    "notes": "Черника · лимон · молоко",
+    "image": "assets/candles/winter-pair-20261225.webp",
+    "imageFrame": [
+      850,
+      50,
+      800,
+      1774,
+      887
+    ],
+    "isNew": true
   }
 ]
