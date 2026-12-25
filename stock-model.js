@@ -25,5 +25,12 @@
   const states=product.options.map(o=>check(snapshot,[{id,format:o.format,volume:o.volume}],branch)[0].status);
   return states.includes('in_stock')?'in_stock':!states.length||states.includes('unknown')?'unknown':'out_of_stock';
  }
- return {branches,check,summary};
+ function preferredVolume(snapshot,id,volumes,format,preferred,branch=''){
+  const options=volumes.map(String),fallback=options.includes(String(preferred))?String(preferred):options[0];
+  const available=(volume,where)=>check(snapshot,[{id,volume,format}],where)[0]?.status==='in_stock';
+  if(available(fallback,branch))return fallback;
+  return options.find(v=>available(v,branch))||
+   (branch?(available(fallback,'')?fallback:options.find(v=>available(v,''))):null)||fallback;
+ }
+ return {branches,check,summary,preferredVolume};
 });

@@ -31,6 +31,7 @@
   select(branch){selected=M.branches.includes(branch)?branch:'';try{localStorage.setItem('coyli-stock-branch',selected);}catch{}emit();},
   volumes(item){const product=metadata?.products.find(x=>x.id===item.id),type=canonicalFormat(item,'spray');return [...new Set([...(item.volumes||[]).map(String),...(product?.options||[]).filter(o=>o.format===type&&Number(item.price?.[o.volume])>0).map(o=>String(o.volume))])].sort((a,b)=>parseFloat(a)-parseFloat(b));},
   summary(item,branch=selected){return M.summary(snapshot(),item.id,branch);},
+  preferredVolume(item,volumes,format,preferred,branch=selected){return M.preferredVolume(snapshot(),item.id,volumes,canonicalFormat(item,format),preferred,branch);},
   check(lines,branch=selected){return M.check(snapshot(),lines,branch);},
   selection(item,volume,format,branch=selected){return M.check(snapshot(),[line(item,volume,format)],branch)[0];}
  };

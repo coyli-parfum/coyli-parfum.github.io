@@ -33,6 +33,7 @@
   let draft = {method:'pickup',branch:S.branch,city:'',name:'',comment:''};
   let installPrompt = null;
   let requestBonuses = false;
+  let volumeSelectionTouched = false;
   let promoCode = '', promoQuote = null, promoQuoteKey = '', promoRequest = 0;
   try { promoCode = sessionStorage.getItem('coyli-promo-code') || ''; } catch {}
 
@@ -181,6 +182,7 @@
   const coverIds={'Оригинал':231,'Селектив':274,'Люкс':153,'Крем-баттер':5,'Мисты':24,'Диффузор':35,'Рум-спрей':26};
   const designedCovers={'Оригинал':'originals','Крем-баттер':'butters','Мисты':'mists','Диффузор':'diffusers'};
   function categoryArt(id){
+    if(id==='Зимняя коллекция'){const item=p.find(x=>x.id===505);return item?productPhoto(item,150):'';}
     if(designedCovers[id]){
       const ids=id==='Оригинал'?[227,231]:[coverIds[id]];
       return ids.map((productId,index)=>{
@@ -197,17 +199,18 @@
   function renderDiscovery(home){
     if(!discovery)return;discovery.hidden=!home;if(!home)return;
     const available=p.filter(shelfAvailable);
-    const fresh=available.filter(x=>x.isNew===true).sort((a,b)=>a.id-b.id).slice(0,8);
+    const winter=[...winterIds].map(id=>p.find(x=>x.id===id)).filter(isStorefrontProduct);
+    const fresh=available.filter(x=>x.isNew===true&&!winterIds.has(x.id)).sort((a,b)=>a.id-b.id).slice(0,8);
     const deals=available.filter(x=>isDiscountedPerfume(x)&&price(x)<basePrice(x)).sort(byPopularity).slice(0,14);
     const shelf=(title,items,route,link)=>items.length?`<section class="bestsellers" aria-label="${title}"><div class="bestsellers-heading"><h2>${title}</h2><a href="#${route}">${link}</a></div><div class="bestsellers-track">${items.map(productCard).join('')}</div></section>`:'';
-    discovery.innerHTML=shelf('Новинки',fresh,'new','Все новинки')+shelf('Приятнее по цене',deals,'sale','Все скидки');
+    discovery.innerHTML=shelf('Зимняя коллекция',winter,'winter','Вся коллекция')+shelf('Новинки',fresh,'new','Все новинки')+shelf('Приятнее по цене',deals,'sale','Все скидки');
   }
   function showCategories(){
     routeSheet('categories');
     const card=(id,name,detail='',wide=false)=>`<button type="button" class="app-category-card${wide?' app-category-wide':''}${designedCovers[id]?' app-category-designed':''}" data-app-category="${esc(id)}"${designedCovers[id]?` data-cover="${designedCovers[id]}"`:''}><span class="app-category-caption"><strong>${esc(name)}</strong>${detail?`<small>${esc(detail)}</small>`:''}</span><span class="app-category-media" aria-hidden="true">${categoryArt(id)}</span></button>`;
     const group=(title,body)=>`<section class="app-directory-group"><h2 class="app-tab-subtitle">${title}</h2><div class="app-directory-grid">${body}</div></section>`;
     sheet('Каталог',`<form class="app-directory-search" role="search"><label for="app-directory-query" class="app-sr">Аромат, бренд или нота</label>${icon('search')}<input type="search" id="app-directory-query" enterkeyhint="search" placeholder="Аромат, бренд или нота" required><button type="submit">Найти</button></form>
-      <div class="app-directory-grid app-directory-promos">${card('Новинки','Новинки')}${card('Скидки','Скидки')}</div>
+      <div class="app-directory-grid app-directory-promos">${card('Зимняя коллекция','Зимняя коллекция','',true)}${card('Новинки','Новинки')}${card('Скидки','Скидки')}</div>
       <div class="app-directory-originals">${card('Оригинал','Оригинальные ароматы','',true)}</div>
       ${group('Масляные концентраты',card('Селектив','Селектив')+card('Люкс','Люкс'))}
       ${group('Для тела',card('Крем-баттер','Крем-баттеры')+card('Мисты','Мисты для тела')+card('Скраб для тела','Скрабы для тела'))}
@@ -245,7 +248,12 @@
     const hit=x.isHit===true;
     const copy=cardCopy(x);
     const meta=copy.meta;
-    return `<article class="item${hit||x.isNew===true||x.isRestocked===true?' has-hit':''}"><button class="app-card-link" type="button" aria-label="Открыть ${esc(x.name)}" onclick="openProduct(${x.id})"></button><div class="visual ${x.kind==='home'?'home':x.kind==='car'?'car':''}"><div class="product-label-row">${x.isNew===true?'<span class="hit-badge new-badge">Новинка</span>':hit?'<span class="hit-badge">Хит продаж</span>':''}${saleBadge(x)}</div><div class="product-image-area">${productPhoto(x)}</div></div><div class="name">${esc(copy.name)}</div><div class="meta">${esc(meta)}</div><div class="bottom"><span class="price">${priceMarkup(x,basePrice(x),!CoyliSale.active()&&(x.kind==='perfume'||x.volumes.length>1)&&Number(price(x))>0?'от ':'')}</span><button type="button" class="plus" aria-label="Выбрать ${esc(x.name)}" onclick="openProduct(${x.id})"><svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button></div></article>`;
+    const previewVolume=S.preferredVolume(x,S.volumes(x),'spray',defaultVolume(x));
+    const previewPrice=(x.kind==='perfume'?formatPrices(x,'spray'):x.price)[previewVolume]??basePrice(x);
+    const stock=S.selection(x,previewVolume,'spray');
+    const otherBranch=stock.status==='out_of_stock'&&S.selection(x,previewVolume,'spray','').status==='in_stock';
+    const stockText=otherBranch?'Есть в другом бутике':S.text(stock.status);
+    return `<article class="item${hit||x.isNew===true||x.isRestocked===true?' has-hit':''}"><button class="app-card-link" type="button" aria-label="Открыть ${esc(x.name)}" onclick="openProduct(${x.id})"></button><div class="visual ${x.kind==='home'?'home':x.kind==='car'?'car':''}"><div class="product-label-row">${x.isNew===true?'<span class="hit-badge new-badge">Новинка</span>':hit?'<span class="hit-badge">Хит продаж</span>':''}${saleBadge(x)}</div><div class="product-image-area">${productPhoto(x,previewVolume)}</div></div><div class="name">${esc(copy.name)}</div><div class="meta">${esc(meta)}</div><div class="app-card-stock">${esc(unit({vol:previewVolume,cat:x.cat}))} · ${esc(stockText)}</div><div class="bottom"><span class="price">${priceMarkup(x,previewPrice,!CoyliSale.active()&&(x.kind==='perfume'||x.volumes.length>1)&&Number(previewPrice)>0?'от ':'',previewVolume)}</span><button type="button" class="plus" aria-label="Выбрать ${esc(x.name)}" onclick="openProduct(${x.id})"><svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button></div></article>`;
   };
   openProduct=function(id,push=true){
     const requested=p.find(x=>x.id===id);
@@ -255,7 +263,7 @@
     id=item.id;
     const openedFromCollection=false;
     if(!screen)modalReturnHash=/^#product-/.test(location.hash)?(document.body.classList.contains('app-home')?'#start':'#'+categoryRoutes[cat]):location.hash;
-    current=item;format='spray';vol=defaultVolume(item);
+    current=item;format='spray';vol=defaultVolume(item);volumeSelectionTouched=false;
     if(push&&location.hash!=='#product-'+id)history.pushState({appOverlay:true,returnHash:modalReturnHash,fromTab:openedFromCollection},'','#product-'+id);
     screen='product';drawProduct();
   };
@@ -276,6 +284,7 @@
     const notesOpen=previousNotes?previousNotes.open:null;
     let options=S.volumes(x),pr=x.price;
     if(x.cat==='Селектив'||x.cat==='Люкс'){pr=formatPrices(x,format);options=Object.keys(pr);if(!(vol in pr))vol=String(options[0]);}
+    if(!volumeSelectionTouched)vol=S.preferredVolume(x,options,format,vol);
     const regularAmount=pr[vol],amount=saleAmount(x,regularAmount,vol,format),unavailable=S.selection(x,vol,format).status==='out_of_stock';
     const canAdd=Number.isFinite(Number(amount))&&Number(amount)>0&&!unavailable;
     const availability=S.selection(x,vol,format);
@@ -283,21 +292,22 @@
     const body=`<div class="app-product-summary"><div class="app-product-photo">${productPhoto(x,vol)}</div><div class="app-product-summary-copy"><p class="app-eyebrow">${esc(J.type(x.cat))}</p><h3 class="app-product-title">${esc(x.name)}</h3>${x.isRestocked===true?'<span class="product-hit-badge new-badge restock-badge">снова в наличии</span>':''}${x.gender?'<p class="app-product-gender">'+esc(x.gender)+'</p>':''}</div></div>${x.description?'<p class="fragrance-story">'+esc(x.description)+'</p>':''}${x.kind==='perfume'?'<p class="app-product-kind-note">Масло или спрей COYLI. На фото — аромат-ориентир.</p>':x.kind==='original'?'<p class="app-product-kind-note">Полный флакон — по запросу.</p>':''}${x.kind==='perfume'?`<h4>Формат</h4><div class="app-format-grid" aria-label="Формат аромата"><button type="button" data-format="spray" aria-pressed="${format==='spray'}">Спрей</button><button type="button" data-format="oil" aria-pressed="${format==='oil'}">Чистое масло</button></div>`:''}<h4>${x.kind==='car'?'Количество в упаковке':x.cat==='Аромасаше'?'Вес':'Объём'}</h4><div class="app-volume-grid" aria-label="Выбор объёма">${options.map(v=>`<button type="button" data-volume="${esc(v)}" ${S.selection(x,v,format).status==='out_of_stock'?'disabled title="Нет этого объёма в выбранном бутике"':''} aria-pressed="${String(vol)===String(v)}">${esc(unit({vol:v,cat:x.cat}))}</button>`).join('')}</div>${stockBranches(x,vol,format)}${saleNote()}${fragranceNotes(x,notesOpen)}<button type="button" class="app-share" id="app-share-product">Скопировать ссылку на товар</button>`;
     sheet('Выбор товара',body,`<div class="app-buy-row"><div class="price">${priceMarkup(x,regularAmount,'',vol,format)}</div><button type="button" class="primary" id="add-to-cart" ${canAdd&&!cartLimited?'':'disabled'}>${unavailable?'Нет в наличии':cartLimited?'Уже всё в корзине':'В корзину'}</button></div><button type="button" class="app-secondary-action app-request-product" id="app-request-product">Наличие, доставка или вопрос</button>`,null,keep);
     $('panel').classList.add('app-product-panel');
-    $('panel').querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>{format=b.dataset.format;vol=format==='oil'?'2':defaultVolume(current);drawProduct(true);$('panel').querySelector(`[data-format="${format}"]`).focus({preventScroll:true});});
-    $('panel').querySelectorAll('[data-volume]').forEach(b=>b.onclick=()=>{vol=b.dataset.volume;drawProduct(true);$('panel').querySelector(`[data-volume="${CSS.escape(vol)}"]`).focus({preventScroll:true});});
+    $('panel').querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>{format=b.dataset.format;vol=format==='oil'?'2':defaultVolume(current);volumeSelectionTouched=false;drawProduct(true);$('panel').querySelector(`[data-format="${format}"]`).focus({preventScroll:true});});
+    $('panel').querySelectorAll('[data-volume]').forEach(b=>b.onclick=()=>{vol=b.dataset.volume;volumeSelectionTouched=true;drawProduct(true);$('panel').querySelector(`[data-volume="${CSS.escape(vol)}"]`).focus({preventScroll:true});});
     $('app-request-product').onclick=()=>beginRequest({product:{id:x.id,name:x.name,cat:x.cat,vol,format:x.kind==='perfume'?(format==='oil'?'Чистое масло':'Спрей'):'',quantity:1},url:new URL('#product-'+x.id,location.href).href},'availability',()=>{screen='product';history.replaceState(history.state,'','#product-'+x.id);drawProduct();});
     $('app-share-product').onclick=()=>copyProductLink(x.id,$('app-share-product'));
-    $('panel').querySelectorAll('[data-stock-branch]').forEach(b=>b.onclick=()=>{if(draft.method==='pickup')draft.branch=b.dataset.stockBranch;S.select(b.dataset.stockBranch);});
+    $('panel').querySelectorAll('[data-stock-branch]').forEach(b=>b.onclick=()=>{if(draft.method==='pickup')draft.branch=b.dataset.stockBranch;volumeSelectionTouched=false;S.select(b.dataset.stockBranch);});
     $('add-to-cart').onclick=()=>{if(!canAdd||S.check([...stockCart(),stockLine(x)]).slice(-1)[0].status==='out_of_stock'){notify('Этого количества нет в выбранном бутике');return;}cart.push({productId:x.id,name:x.name,cat:x.cat,format:x.kind==='perfume'?(format==='spray'?'Спрей':'Масло'):'',vol,amount:Number(saleAmount(x,pr[vol],vol,format))});saveCart();hide();notify('Добавлено в корзину','Открыть',showCart);};
   };
 
   function stockBranches(x,volume,fmt){
     const states=S.selection(x,volume,fmt,'').branches;
+    const elsewhere=S.branch&&states[S.branch]?.status==='out_of_stock'?S.branches.filter(b=>states[b]?.status==='in_stock'):[];
     return '<section class="stock-branches" aria-label="Наличие выбранного объёма"><h4>Наличие · '+esc(unit({vol:volume,cat:x.cat}))+'</h4>'+S.branches.map(branch=>{
       const state=states[branch];
       const detail=state.status==='in_stock'&&x.kind!=='perfume'&&x.kind!=='original'?' · '+state.availableUnits+' шт.':'';
       return '<div class="stock-branch"><button type="button" data-stock-branch="'+branch+'" aria-pressed="'+(S.branch===branch)+'">'+branch+'</button><span class="stock-label" data-state="'+state.status+'">'+esc(S.text(state.status)+detail)+'</span></div>';
-    }).join('')+'<small>Выберите бутик для проверки объёмов. Корзина не резервирует товар. Наличие проверяется перед оплатой.</small></section>';
+    }).join('')+`<small>${elsewhere.length?'В выбранном бутике этого объёма нет. Доступно: '+esc(elsewhere.join(', '))+'. Выберите бутик для заказа.':'Остатки обновляются автоматически. Корзина не резервирует товар.'}</small></section>`;
   }
   function updateCartStock(){
     const results=S.check(stockCart(),stockBranch());
