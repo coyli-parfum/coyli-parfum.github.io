@@ -29,7 +29,17 @@
   branches:M.branches,refresh,text,line,cartLines,
   get branch(){return selected;},get ready(){return !!snapshot();},
   select(branch){selected=M.branches.includes(branch)?branch:'';try{localStorage.setItem('coyli-stock-branch',selected);}catch{}emit();},
-  volumes(item){const product=metadata?.products.find(x=>x.id===item.id),type=canonicalFormat(item,'spray');return [...new Set([...(item.volumes||[]).map(String),...(product?.options||[]).filter(o=>o.format===type&&Number(item.price?.[o.volume])>0).map(o=>String(o.volume))])].sort((a,b)=>parseFloat(a)-parseFloat(b));},
+  prices(item,format='spray'){
+   const product=snapshot()?.products.find(x=>x.id===item.id),type=canonicalFormat(item,format);
+   if(!product)return null;
+   const options=product.options.filter(o=>o.format===type&&Number.isFinite(o.price)&&o.price>0);
+   return options.length?Object.fromEntries(options.map(o=>[String(o.volume),o.price])):null;
+  },
+  volumes(item){
+   const product=snapshot()?.products.find(x=>x.id===item.id),type=canonicalFormat(item,'spray');
+   if(product)return product.options.filter(o=>o.format===type).map(o=>String(o.volume)).sort((a,b)=>parseFloat(a)-parseFloat(b));
+   return (item.volumes||[]).map(String);
+  },
   summary(item,branch=selected){return M.summary(snapshot(),item.id,branch);},
   preferredVolume(item,volumes,format,preferred,branch=selected){return M.preferredVolume(snapshot(),item.id,volumes,canonicalFormat(item,format),preferred,branch);},
   check(lines,branch=selected){return M.check(snapshot(),lines,branch);},

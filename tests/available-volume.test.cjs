@@ -46,3 +46,14 @@ test('automatic refresh picks up receipts/sales and does not keep stock after a 
  assert.equal(window.CoyliStock.selection(item,75,'spray').status,'unknown');
  assert.ok(notify>=3);
 });
+test('program volumes and prices refresh together, including a newly priced package',async()=>{
+ let next=snapshot();next.products[0].options[0].price=499;next.products[0].options[1].price=949;
+ const window={CoyliStockModel:M,dispatchEvent(){},addEventListener(){}};
+ const ctx={window,document:{hidden:false,addEventListener(){}},localStorage:{getItem(){return 'Ньютон';},setItem(){}},CustomEvent:class{},AbortController,setTimeout,clearTimeout,setInterval(){},fetch:async()=>({ok:true,json:async()=>next})};
+ vm.runInNewContext(fs.readFileSync(require.resolve('../live-stock.js'),'utf8'),ctx);await window.CoyliStock.refresh();
+ assert.deepEqual(Array.from(window.CoyliStock.volumes({...item,volumes:[75,50]})),['75','150']);
+ assert.equal(window.CoyliStock.prices(item)['150'],949);
+ next.products[0].options[1].price=999;await window.CoyliStock.refresh();assert.equal(window.CoyliStock.prices(item)['150'],999);
+ next.products[0].options=next.products[0].options.slice(1);await window.CoyliStock.refresh();assert.deepEqual(Array.from(window.CoyliStock.volumes(item)),['150']);
+ ctx.fetch=async()=>{throw Error('offline');};await window.CoyliStock.refresh();assert.equal(window.CoyliStock.prices(item),null);
+});

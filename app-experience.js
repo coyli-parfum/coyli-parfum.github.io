@@ -249,7 +249,7 @@
     const copy=cardCopy(x);
     const meta=copy.meta;
     const previewVolume=S.preferredVolume(x,S.volumes(x),'spray',defaultVolume(x));
-    const previewPrice=(x.kind==='perfume'?formatPrices(x,'spray'):x.price)[previewVolume]??basePrice(x);
+    const previewPrice=(x.kind==='perfume'?formatPrices(x,'spray'):itemPrices(x))[previewVolume]??basePrice(x);
     const stock=S.selection(x,previewVolume,'spray');
     const otherBranch=stock.status==='out_of_stock'&&S.selection(x,previewVolume,'spray','').status==='in_stock';
     const stockText=otherBranch?'Есть в другом бутике':S.text(stock.status);
@@ -282,7 +282,7 @@
     const x=current;if(!x)return;
     const previousNotes=keep&&$('panel').querySelector('.app-product-description');
     const notesOpen=previousNotes?previousNotes.open:null;
-    let options=S.volumes(x),pr=x.price;
+    let options=S.volumes(x),pr=itemPrices(x);
     if(x.cat==='Селектив'||x.cat==='Люкс'){pr=formatPrices(x,format);options=Object.keys(pr);if(!(vol in pr))vol=String(options[0]);}
     if(!volumeSelectionTouched)vol=S.preferredVolume(x,options,format,vol);
     const regularAmount=pr[vol],amount=saleAmount(x,regularAmount,vol,format),unavailable=S.selection(x,vol,format).status==='out_of_stock';
@@ -321,7 +321,7 @@
     if(note)note.textContent=shortage?'Некоторых товаров не хватает для этого заказа. Измените количество или выберите другой бутик.':unknown?'Наличие части товаров уточнит менеджер.':'Наличие проверено. Товары пока не зарезервированы.';
     const link=$('app-telegram');if(link){link.setAttribute('aria-disabled',String(shortage));link.onclick=shortage?e=>{e.preventDefault();notify('Измените количество или бутик в корзине');}:null;}
   }
-  window.addEventListener('coyli:stock',()=>{render();if(screen==='product')drawProduct(true);if(['cart','checkout','review'].includes(screen))updateCartStock();});
+  window.addEventListener('coyli:stock',()=>{repriceCart();render();if(screen==='product')drawProduct(true);if(['cart','checkout','review'].includes(screen))updateCartStock();});
   let requestContext={},requestDraft={},requestBack=null;
   function beginRequest(context=null,purpose='availability',back=null){
     requestContext=context||{};requestBack=back;
