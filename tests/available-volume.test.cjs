@@ -4,6 +4,17 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const M=require('../stock-model.js');
 const item={id:506,kind:'home',volumes:[75,150],price:{75:499,150:949}};
+test('branch selection uses authoritative discounts, including zero and mixed-branch stock',async()=>{
+ let next=snapshot(2,4);next.products[0].options.forEach(o=>o.discountPercentByBranch={'Ньютон':50,'Квант':0,'Городской':0});
+ next.products[0].branches.Квант['units:75']=1;
+ const window={CoyliStockModel:M,dispatchEvent(){},addEventListener(){}};
+ const ctx={window,document:{hidden:false,addEventListener(){}},localStorage:{getItem(){return 'Ньютон';},setItem(){}},CustomEvent:class{},AbortController,setTimeout,clearTimeout,setInterval(){},fetch:async()=>({ok:true,json:async()=>next})};
+ vm.runInNewContext(fs.readFileSync(require.resolve('../live-stock.js'),'utf8'),ctx);await window.CoyliStock.refresh();
+ assert.equal(window.CoyliStock.discount(item,75),50);
+ window.CoyliStock.select('Квант');assert.equal(window.CoyliStock.discount(item,75),0);
+ window.CoyliStock.select('');assert.equal(window.CoyliStock.discount(item,75),0);assert.equal(window.CoyliStock.discount(item,150),50);
+ next.products[0].options.forEach(o=>o.discountPercentByBranch.Ньютон=0);await window.CoyliStock.refresh();assert.equal(window.CoyliStock.discount(item,150),0);
+});
 function snapshot(small=0,large=4){
  return {schemaVersion:1,updatedAt:new Date().toISOString(),products:[{id:506,
   options:[75,150].map(v=>({format:'unit',volume:String(v),pool:'units:'+v,consumption:1})),

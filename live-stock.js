@@ -35,6 +35,16 @@
    const options=product.options.filter(o=>o.format===type&&Number.isFinite(o.price)&&o.price>0);
    return options.length?Object.fromEntries(options.map(o=>[String(o.volume),o.price])):null;
   },
+  discount(item,volume,format='spray',branch=selected){
+   const product=snapshot()?.products.find(x=>x.id===item.id),type=canonicalFormat(item,format);
+   const option=product?.options.find(o=>o.format===type&&o.volume===String(volume)),rates=option?.discountPercentByBranch;
+   if(!rates)return null;
+   if(M.branches.includes(branch))return Number.isFinite(rates[branch])?rates[branch]:null;
+   // Before branch selection, do not promise a discount unavailable at a stocked branch.
+   const stocked=M.branches.filter(b=>Number.isFinite(product.branches[b]?.[option.pool])&&product.branches[b][option.pool]>=option.consumption);
+   const values=(stocked.length?stocked:M.branches).map(b=>rates[b]).filter(Number.isFinite);
+   return values.length?Math.min(...values):null;
+  },
   volumes(item){
    const product=snapshot()?.products.find(x=>x.id===item.id),type=canonicalFormat(item,'spray');
    if(product)return product.options.filter(o=>o.format===type).map(o=>String(o.volume)).sort((a,b)=>parseFloat(a)-parseFloat(b));
